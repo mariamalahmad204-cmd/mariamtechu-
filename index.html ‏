@@ -831,5 +831,5 @@
       renderCourses();
     })();
   </script>
-</body>
-</html>
+<body/>
+<html/>
