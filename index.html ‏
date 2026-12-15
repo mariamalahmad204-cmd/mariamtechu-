@@ -1,4 +1,4 @@
- <DOCTYPE html!>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -254,7 +254,6 @@
       background: var(--accent-soft);
     }
 
-    /* منطقة الدرس المحمية + العلامة المائية المتحركة */
     .protected-area {
       position: relative;
       margin-top: 18px;
@@ -331,7 +330,6 @@
       pointer-events: none;
     }
 
-    /* شاشة التعتيم عند محاولة الخروج أو التصوير */
     .privacy-shield {
       display: none;
       position: fixed;
@@ -426,7 +424,7 @@
       </div>
     </div>
   </div>
-    <section>
+  <section>
     <div class="wrap">
       <h2 class="section-title">1. اختاري الكورس</h2>
       <div class="semesters-grid" id="semestersGrid"></div>
@@ -469,7 +467,6 @@
     </div>
   </section>
 
-  <!-- نافذة طلب الاشتراك (كورس كامل أو مواد معينة) -->
   <div class="modal-bg" id="subModal">
     <div class="modal-box">
       <h3 id="subModalTitle" style="margin-top:0;">طلب اشتراك</h3>
@@ -488,14 +485,12 @@
   </div>
 
   <script>
-    // إعدادات قاعدة البيانات السحابية (Supabase) — جاهزة للربط لاحقاً
     const SUPABASE_CONFIG = {
       enabled: false,
       url: "YOUR_SUPABASE_URL",
       anonKey: "YOUR_SUPABASE_ANON_KEY"
     };
 
-    // دالة توليد 20 درس جاهز لكل مادة مع إمكانية تخصيص videoId وصور لكل درس
     function build20Lessons(customLessons = {}) {
       const list = [];
       for (let i = 1; i <= 20; i++) {
@@ -504,8 +499,8 @@
           number: i,
           title: custom.title || `الدرس ${i}`,
           summary: custom.summary || `شرح الدرس رقم ${i} — جاهز لإضافة الفيديو والصور والملخص.`,
-          videoId: custom.videoId || "", // ضعي هنا ID فيديو يوتيوب الغير مدرج (Unlisted)
-          images: custom.images || []    // ضعي هنا روابط الصور التوضيحية للدرس
+          videoId: custom.videoId || "",
+          images: custom.images || []
         });
       }
       return list;
@@ -569,7 +564,6 @@
       }
     };
 
-    // اشتراكات محلية تجريبية (تستبدل تلقائياً بقاعدة البيانات عند تفعيل Supabase)
     const demoSubscriptions = {
       "vip@test.com": { fullSemesters: [1, 2, 3, 4], courses: [] }
     };
@@ -808,7 +802,6 @@
       e.target.textContent = document.body.classList.contains("dark") ? "☀️ الوضع النهاري" : "🌙 الوضع الليلي";
     });
 
-    // طبقة حماية ردع النسخ والتصوير
     document.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && ["s", "p", "u", "c"].includes(e.key.toLowerCase())) {
         e.preventDefault();
