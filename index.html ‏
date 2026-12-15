@@ -426,7 +426,7 @@
       </div>
     </div>
   </div>
-  <section>
+    <section>
     <div class="wrap">
       <h2 class="section-title">1. اختاري الكورس</h2>
       <div class="semesters-grid" id="semestersGrid"></div>
