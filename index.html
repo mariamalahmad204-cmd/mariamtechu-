@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MariamTech | منصة شروحات الحاسب الآلي</title>
+  <style>
+    :root {
+      --bg: #f3f7fc;
+      --surface: #ffffff;
+      --surface-2: #e9f1fb;
+      --text: #0d2137;
+      --muted: #4b6584;
+      --primary: #0b2545;
+      --accent: #0096c7;
+      --accent-soft: rgba(0, 150, 199, 0.13);
+      --border: #d4e2f2;
+      --locked: #eef3f9;
+      --success: #0f766e;
+      --warn: #b45309;
+    }
+
+    body.dark {
+      --bg: #07111e;
+      --surface: #0f1e33;
+      --surface-2: #162a46;
+      --text: #eef6ff;
+      --muted: #9bb3cf;
+      --primary: #13315c;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --border: #233b5c;
+      --locked: #112035;
+      --success: #2dd4bf;
+      --warn: #fbbf24;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.65;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .wrap { width: min(1140px, 92%); margin: auto; }
+
+    header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 15px 0;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 6px 20px rgba(8, 18, 32, 0.18);
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #ffffff;
+      padding: 3px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .student-pill {
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.15s ease;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn.ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .btn.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .hero { padding: 30px 0 14px; }
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(11, 37, 69, 0.06);
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 28px; }
+    .hero p { margin: 0; color: var(--muted); }
+
+    .auth-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .auth-box h3 { margin: 0 0 10px; font-size: 16px; }
+    .field-row { display: grid; gap: 9px; margin-bottom: 10px; }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    section { padding: 18px 0; }
+    .section-title { font-size: 20px; margin: 0 0 14px; }
+
+    .semesters-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .sem-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      cursor: pointer;
+      text-align: right;
+      transition: 0.16s ease;
+    }
+    .sem-card:hover, .sem-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .sem-card .num { font-size: 12px; font-weight: 800; color: var(--accent); display: block; }
+    .sem-card .name { font-size: 18px; font-weight: 800; color: var(--text); display: block; margin: 3px 0; }
+    .sem-card .meta { font-size: 13px; color: var(--muted); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(11, 37, 69, 0.05);
+    }
+
+    .sub-bar {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sub-options { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .course-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .course-card.locked { background: var(--locked); opacity: 0.88; }
+
+    .status-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .status-open { background: rgba(15, 118, 110, 0.14); color: var(--success); }
+    .status-lock { background: rgba(180, 83, 9, 0.14); color: var(--warn); }
+
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .lesson-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      transition: 0.14s ease;
+    }
+    .lesson-pill:hover, .lesson-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .protected-area {
+      position: relative;
+      margin-top: 18px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--accent);
+      border-radius: 16px;
+      padding: 20px;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .watermark-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      overflow: hidden;
+    }
+    .watermark-float {
+      position: absolute;
+      font-size: 14px;
+      font-weight: 800;
+      color: rgba(0, 150, 199, 0.22);
+      transform: rotate(-18deg);
+      white-space: nowrap;
+      animation: floatMark 14s infinite alternate ease-in-out;
+    }
+    @keyframes floatMark {
+      0% { top: 15%; right: 10%; }
+      50% { top: 55%; right: 45%; }
+      100% { top: 75%; right: 15%; }
+    }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #081220;
+      margin: 14px 0;
+      border: 1px solid var(--border);
+    }
+    .video-frame iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .video-placeholder {
+      background: var(--surface);
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 26px;
+      text-align: center;
+      color: var(--muted);
+      margin: 14px 0;
+      font-size: 14px;
+    }
+
+    .lesson-images {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .lesson-images img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    .privacy-shield {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 17, 30, 0.96);
+      color: #ffffff;
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .privacy-shield.active { display: flex; }
+
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 17, 30, 0.6);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      width: min(480px, 100%);
+      background: var(--surface);
+      border: 1.5px solid var(--accent);
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .check-list {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .check-item input { width: auto; }
+
+    .hint { font-size: 13px; color: var(--muted); }
+    @media print { body { display: none !important; } }
+    @media (max-width: 860px) {
+      .hero-card { grid-template-columns: 1fr; }
+      .semesters-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="privacy-shield" id="privacyShield">
+    🔒 المحتوى محمي لحقوق منصة MariamTech — تم إخفاء الشاشة مؤقتاً لحماية الشرح.
+  </div>
+
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <span>MariamTech</span>
+        <span class="brand-badge">CS & IT</span>
+      </div>
+      <div class="nav-right">
+        <div class="student-pill" id="studentStatus">زائر (غير مسجل)</div>
+        <button class="btn ghost" id="themeBtn" type="button">🌙 الوضع الليلي</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap hero">
+    <div class="hero-card">
+      <div>
+        <h1>منصة MariamTech لشروحات الحاسب الآلي</h1>
+        <p>اختاري الكورس الدراسي، وحددي إذا تبين اشتراك كامل للكورس أو مواد معينة، واستعرضي دروس كل مادة.</p>
+        <p class="hint" style="margin-top:8px;">لتجربة فتح جميع المواد الآن: أدخلي البريد التجريبي <strong>vip@test.com</strong></p>
+      </div>
+
+      <div class="auth-box">
+        <h3>دخول الطالب (يتعرف على حسابك)</h3>
+        <div class="field-row">
+          <input type="text" id="studentNameInput" placeholder="الاسم الكامل" />
+          <input type="email" id="studentEmailInput" placeholder="البريد الإلكتروني" />
+        </div>
+        <button class="btn" id="loginBtn" type="button" style="width:100%;">دخول وحفظ بياناتي</button>
+      </div>
+    </div>
+  </div>
+  <section>
+    <div class="wrap">
+      <h2 class="section-title">1. اختاري الكورس</h2>
+      <div class="semesters-grid" id="semestersGrid"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap panel">
+      <div class="sub-bar">
+        <div>
+          <strong id="subBannerTitle">خيارات الاشتراك في الكورس الأول:</strong>
+          <div class="hint">يمكنكِ الاشتراك في الكورس بالكامل أو اختيار مواد محددة فقط.</div>
+        </div>
+        <div class="sub-options">
+          <button type="button" class="btn" id="subFullBtn">اشتراك كامل للكورس</button>
+          <button type="button" class="btn secondary" id="subCustomBtn">اختيار مواد معينة</button>
+        </div>
+      </div>
+
+      <h2 class="section-title" id="coursesTitle">2. مواد الكورس الأول</h2>
+      <div class="courses-grid" id="coursesGrid"></div>
+    </div>
+  </section>
+
+  <section id="lessonsSection" style="display:none;">
+    <div class="wrap panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <h2 class="section-title" id="lessonsTitle" style="margin:0;">3. دروس المادة (20 درس)</h2>
+        <button class="btn secondary" id="closeLessonsBtn" type="button">إغلاق الدروس</button>
+      </div>
+
+      <div class="lessons-grid" id="lessonsGrid"></div>
+
+      <div class="protected-area" id="lessonViewer" style="display:none;" oncontextmenu="return false;">
+        <div class="watermark-layer">
+          <div class="watermark-float" id="watermarkText">MariamTech</div>
+        </div>
+        <div id="lessonContent"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-bg" id="subModal">
+    <div class="modal-box">
+      <h3 id="subModalTitle" style="margin-top:0;">طلب اشتراك</h3>
+      <p class="hint" id="subModalDesc"></p>
+      <div class="check-list" id="subCoursesCheckList"></div>
+      <div class="field-row">
+        <input type="text" id="reqName" placeholder="اسمك الكامل" />
+        <input type="email" id="reqEmail" placeholder="بريدك الإلكتروني لتفعيل الاشتراك عليه" />
+        <input type="text" id="reqContact" placeholder="رقم الواتساب أو حساب التواصل" />
+      </div>
+      <div style="display:flex; gap:10px; margin-top:12px;">
+        <button type="button" class="btn" id="confirmSubBtn" style="flex:1;">إرسال طلب الاشتراك</button>
+        <button type="button" class="btn secondary" id="closeSubModalBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_CONFIG = {
+      enabled: false,
+      url: "YOUR_SUPABASE_URL",
+      anonKey: "YOUR_SUPABASE_ANON_KEY"
+    };
+
+    function build20Lessons(customLessons = {}) {
+      const list = [];
+      for (let i = 1; i <= 20; i++) {
+        const custom = customLessons[i] || {};
+        list.push({
+          number: i,
+          title: custom.title || `الدرس ${i}`,
+          summary: custom.summary || `شرح الدرس رقم ${i} — جاهز لإضافة الفيديو والصور والملخص.`,
+          videoId: custom.videoId || "",
+          images: custom.images || []
+        });
+      }
+      return list;
+    }
+
+    const curriculum = {
+      1: {
+        title: "الكورس الأول",
+        courses: [
+          {
+            id: "c1-1",
+            name: "وسائط متعددة",
+            free: false,
+            lessons: build20Lessons({
+              1: { title: "الدرس 1: مقدمة في الوسائط المتعددة", summary: "عناصر الوسائط المتعددة واستخداماتها في التطبيقات الحديثة." }
+            })
+          },
+          {
+            id: "c1-2",
+            name: "مبادئ علوم الحاسب الآلي",
+            free: true,
+            lessons: build20Lessons({
+              1: { title: "الدرس 1: مكونات الحاسب والأنظمة العددية", summary: "مكونات العتاد والبرمجيات والأنظمة العددية (ثنائي، عشري، سادس عشري)." },
+              2: { title: "الدرس 2: الخوارزميات والمخططات الانسيابية", summary: "خطوات حل المشكلات البرمجية ورسم المخططات الانسيابية." }
+            })
+          },
+          { id: "c1-3", name: "تصميم المواقع الإلكترونية", free: false, lessons: build20Lessons() },
+          { id: "c1-4", name: "بناء وصيانة الحاسب الآلي", free: false, lessons: build20Lessons() },
+          { id: "c1-5", name: "لغة إنجليزية للكمبيوتر 1", free: false, lessons: build20Lessons() }
+        ]
+      },
+      2: {
+        title: "الكورس الثاني",
+        courses: [
+          { id: "c2-1", name: "لغة إنجليزية للكمبيوتر 2", free: false, lessons: build20Lessons() },
+          { id: "c2-2", name: "قواعد بيانات", free: false, lessons: build20Lessons() },
+          { id: "c2-3", name: "شبكات الحاسب الآلي", free: false, lessons: build20Lessons() },
+          { id: "c2-4", name: "إدارة نظم المعلومات", free: false, lessons: build20Lessons() },
+          { id: "c2-5", name: "لغة برمجة", free: false, lessons: build20Lessons() }
+        ]
+      },
+      3: {
+        title: "الكورس الثالث",
+        courses: [
+          { id: "c3-1", name: "دوائر رقمية", free: false, lessons: build20Lessons() },
+          { id: "c3-2", name: "مبادئ تصميم الشبكات وإصلاحها", free: false, lessons: build20Lessons() },
+          { id: "c3-3", name: "إدارة الدعم الفني", free: false, lessons: build20Lessons() },
+          { id: "c3-4", name: "صيانة حاسبات 1", free: false, lessons: build20Lessons() },
+          { id: "c3-5", name: "نظم تشغيل", free: false, lessons: build20Lessons() }
+        ]
+      },
+      4: {
+        title: "الكورس الرابع",
+        courses: [
+          { id: "c4-1", name: "نظم تشغيل الخوادم", free: false, lessons: build20Lessons() },
+          { id: "c4-2", name: "أسس إدارة المشاريع", free: false, lessons: build20Lessons() },
+          { id: "c4-3", name: "صيانة ملحقات الحاسب والأجهزة الذكية", free: false, lessons: build20Lessons() },
+          { id: "c4-4", name: "برمجيات صيانة حاسب", free: false, lessons: build20Lessons() },
+          { id: "c4-5", name: "صيانة حاسبات 2", free: false, lessons: build20Lessons() }
+        ]
+      }
+    };
+
+    const demoSubscriptions = {
+      "vip@test.com": { fullSemesters: [1, 2, 3, 4], courses: [] }
+    };
+
+    let activeSemester = 1;
+    let currentCourseId = null;
+    let student = JSON.parse(localStorage.getItem("mariamtech_student") || "null");
+    let studentAccess = { fullSemesters: [], courses: [] };
+
+    const studentStatusEl = document.getElementById("studentStatus");
+    const studentNameInput = document.getElementById("studentNameInput");
+    const studentEmailInput = document.getElementById("studentEmailInput");
+    const semestersGrid = document.getElementById("semestersGrid");
+    const subBannerTitle = document.getElementById("subBannerTitle");
+    const coursesTitle = document.getElementById("coursesTitle");
+    const coursesGrid = document.getElementById("coursesGrid");
+    const lessonsSection = document.getElementById("lessonsSection");
+    const lessonsTitle = document.getElementById("lessonsTitle");
+    const lessonsGrid = document.getElementById("lessonsGrid");
+    const lessonViewer = document.getElementById("lessonViewer");
+    const lessonContent = document.getElementById("lessonContent");
+    const watermarkText = document.getElementById("watermarkText");
+    const privacyShield = document.getElementById("privacyShield");
+
+    const subModal = document.getElementById("subModal");
+    const subModalTitle = document.getElementById("subModalTitle");
+    const subModalDesc = document.getElementById("subModalDesc");
+    const subCoursesCheckList = document.getElementById("subCoursesCheckList");
+
+    async function loadStudentAccess(email) {
+      if (!email) {
+        studentAccess = { fullSemesters: [], courses: [] };
+        return;
+      }
+      const cleanEmail = email.toLowerCase().trim();
+
+      if (SUPABASE_CONFIG.enabled) {
+        try {
+          const res = await fetch(
+            `${SUPABASE_CONFIG.url}/rest/v1/enrollments?email=eq.${encodeURIComponent(cleanEmail)}&select=*`,
+            {
+              headers: {
+                apikey: SUPABASE_CONFIG.anonKey,
+                Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`
+              }
+            }
+          );
+          const rows = await res.json();
+          if (rows && rows.length > 0) {
+            studentAccess = {
+              fullSemesters: rows[0].unlocked_semesters || [],
+              courses: rows[0].unlocked_courses || []
+            };
+            return;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      studentAccess = demoSubscriptions[cleanEmail] || { fullSemesters: [], courses: [] };
+    }
+
+    function hasAccess(semesterNum, course) {
+      if (course.free) return true;
+      if (studentAccess.fullSemesters.includes(Number(semesterNum))) return true;
+      return studentAccess.courses.includes(course.id);
+    }
+
+    function renderStudentUI() {
+      if (student && student.name && student.email) {
+        studentStatusEl.textContent = `أهلاً، ${student.name} (${student.email})`;
+        studentNameInput.value = student.name;
+        studentEmailInput.value = student.email;
+        watermarkText.textContent = `${student.name} • ${student.email} • MariamTech`;
+      } else {
+        studentStatusEl.textContent = "زائر (غير مسجل)";
+        watermarkText.textContent = "MariamTech • محتوى محمي";
+      }
+    }
+
+    function renderSemesters() {
+      semestersGrid.innerHTML = Object.keys(curriculum).map((k) => {
+        const num = Number(k);
+        const sem = curriculum[num];
+        return `
+          <button type="button" class="sem-card ${num === activeSemester ? "active" : ""}" onclick="selectSemester(${num})">
+            <span class="num">0${num}</span>
+            <span class="name">${sem.title}</span>
+            <span class="meta">${sem.courses.length} مواد • 20 درس لكل مادة</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderCourses() {
+      const sem = curriculum[activeSemester];
+      subBannerTitle.textContent = `خيارات الاشتراك في ${sem.title}:`;
+      coursesTitle.textContent = `2. مواد ${sem.title}`;
+
+      coursesGrid.innerHTML = sem.courses.map((course) => {
+        const open = hasAccess(activeSemester, course);
+        return `
+          <div class="course-card ${open ? "" : "locked"}">
+            <div>
+              <span class="status-tag ${open ? "status-open" : "status-lock"}">${open ? "متاحة" : "للمشتركين"}</span>
+              <h3 style="margin:8px 0 4px; font-size:16px;">${course.name}</h3>
+              <div class="hint">20 درس متاح للترتيب</div>
+            </div>
+            <button type="button" class="btn ${open ? "" : "secondary"}" onclick="openCourse('${course.id}')">
+              ${open ? "دخول الدروس (20)" : "اشتراك بالمادة"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.selectSemester = function(num) {
+      activeSemester = num;
+      lessonsSection.style.display = "none";
+      lessonViewer.style.display = "none";
+      renderSemesters();
+      renderCourses();
+    };
+
+    function openSubModal(mode, preselectedCourseId = null) {
+      const sem = curriculum[activeSemester];
+      document.getElementById("reqName").value = student ? student.name : "";
+      document.getElementById("reqEmail").value = student ? student.email : "";
+
+      if (mode === "full") {
+        subModalTitle.textContent = `اشتراك كامل: ${sem.title}`;
+        subModalDesc.textContent = `يشمل فتح جميع مواد ${sem.title} (5 مواد كاملة).`;
+        subCoursesCheckList.innerHTML = "";
+      } else {
+        subModalTitle.textContent = `اختيار مواد معينة من ${sem.title}`;
+        subModalDesc.textContent = "حددي المواد التي ترغبين بالاشتراك فيها:";
+        subCoursesCheckList.innerHTML = sem.courses.map((c) => `
+          <label class="check-item">
+            <input type="checkbox" value="${c.name}" ${c.id === preselectedCourseId ? "checked" : ""} />
+            <span>${c.name}</span>
+          </label>
+        `).join("");
+      }
+      subModal.classList.add("open");
+    }
+
+    document.getElementById("subFullBtn").addEventListener("click", () => openSubModal("full"));
+    document.getElementById("subCustomBtn").addEventListener("click", () => openSubModal("custom"));
+    document.getElementById("closeSubModalBtn").addEventListener("click", () => subModal.classList.remove("open"));
+
+    document.getElementById("confirmSubBtn").addEventListener("click", () => {
+      const name = document.getElementById("reqName").value.trim();
+      const email = document.getElementById("reqEmail").value.trim();
+      if (!name || !email) {
+        alert("يرجى كتابة الاسم والبريد الإلكتروني.");
+        return;
+      }
+      alert("تم تسجيل طلب اشتراكك! بعد إتمام الدفع سيتم تفعيل المواد على بريدك الإلكتروني مباشرة.");
+      subModal.classList.remove("open");
+    });
+
+    window.openCourse = function(courseId) {
+      const sem = curriculum[activeSemester];
+      const course = sem.courses.find((c) => c.id === courseId);
+      if (!course) return;
+
+      if (!hasAccess(activeSemester, course)) {
+        openSubModal("custom", course.id);
+        return;
+      }
+
+      currentCourseId = course.id;
+      lessonsSection.style.display = "block";
+      lessonViewer.style.display = "none";
+      lessonsTitle.textContent = `3. دروس مادة: ${course.name} (20 درس)`;
+
+      lessonsGrid.innerHTML = course.lessons.map((lesson, idx) => `
+        <button type="button" class="lesson-pill" onclick="openLesson(${idx}, this)">
+          <span>${lesson.title}</span>
+          <span>▶</span>
+        </button>
+      `).join("");
+
+      lessonsSection.scrollIntoView({ behavior: "smooth" });
+    };
+
+    window.openLesson = function(idx, btnEl) {
+      document.querySelectorAll(".lesson-pill").forEach((el) => el.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+
+      const sem = curriculum[activeSemester];
+      const course = sem.courses.find((c) => c.id === currentCourseId);
+      const lesson = course && course.lessons[idx];
+      if (!lesson) return;
+
+      const videoHtml = lesson.videoId
+        ? `<div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${lesson.videoId}?rel=0&modestbranding=1" allowfullscreen></iframe></div>`
+        : `<div class="video-placeholder">🎬 مساحة الفيديو جاهزة — أضيفي رمز فيديو يوتيوب (Unlisted) لهذا الدرس ليظهر المشغّل هنا.</div>`;
+
+      const imagesHtml = lesson.images.length
+        ? `<div class="lesson-images">${lesson.images.map((src) => `<img src="${src}" alt="شرح الدرس" />`).join("")}</div>`
+        : "";
+
+      lessonContent.innerHTML = `
+        <h3 style="margin:0 0 6px;">${lesson.title}</h3>
+        <p style="margin:0;">${lesson.summary}</p>
+        ${videoHtml}
+        ${imagesHtml}
+      `;
+
+      lessonViewer.style.display = "block";
+    };
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const name = studentNameInput.value.trim();
+      const email = studentEmailInput.value.trim();
+      if (!name || !email) {
+        alert("يرجى إدخال الاسم والبريد الإلكتروني.");
+        return;
+      }
+      student = { name, email };
+      localStorage.setItem("mariamtech_student", JSON.stringify(student));
+      await loadStudentAccess(email);
+      renderStudentUI();
+      renderCourses();
+    });
+
+    document.getElementById("closeLessonsBtn").addEventListener("click", () => {
+      lessonsSection.style.display = "none";
+      lessonViewer.style.display = "none";
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", (e) => {
+      document.body.classList.toggle("dark");
+      e.target.textContent = document.body.classList.contains("dark") ? "☀️ الوضع النهاري" : "🌙 الوضع الليلي";
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && ["s", "p", "u", "c"].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+      }
+      if (e.key === "PrintScreen") {
+        privacyShield.classList.add("active");
+        setTimeout(() => privacyShield.classList.remove("active"), 2500);
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      if (lessonViewer.style.display === "block") {
+        privacyShield.classList.add("active");
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      privacyShield.classList.remove("active");
+    });
+
+    (async function init() {
+      if (student && student.email) {
+        await loadStudentAccess(student.email);
+      }
+      renderStudentUI();
+      renderSemesters();
+      renderCourses();
+    })();
+  </script>
+</body>
+</html>
