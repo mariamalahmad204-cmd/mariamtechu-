@@ -1,30 +1,56 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mariam Tech — Server OS &amp; Maintenance Platform</title>
   <style>
     :root {
-      --bg: #090806; --surface: #13110d; --surface-2: #1b1812;
-      --gold: #d4af37; --gold-soft: #f2d983; --text: #f5f2ea;
-      --muted: #b7ae99; --border: rgba(212, 175, 55, 0.28);
-      --err: #e5534b; --err-bg: rgba(229, 83, 75, 0.16);
-      --ok: #3fb950; --ok-bg: rgba(63, 185, 80, 0.16);
+      --bg: #090806;
+      --surface: #13110d;
+      --surface-2: #1b1812;
+      --gold: #d4af37;
+      --gold-soft: #f2d983;
+      --text: #f5f2ea;
+      --muted: #b7ae99;
+      --border: rgba(212, 175, 55, 0.28);
+      --err: #e5534b;
+      --err-bg: rgba(229, 83, 75, 0.16);
+      --ok: #3fb950;
+      --ok-bg: rgba(63, 185, 80, 0.16);
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
-      margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: radial-gradient(circle at top, #211a0c 0%, var(--bg) 55%);
-      color: var(--text); min-height: 100vh; overflow-x: hidden;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
     }
     .no-copy { -webkit-user-select: none; user-select: none; }
-    @keyframes fadeSlide { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes floatSlow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-    @keyframes botBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes botBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes hlPulse {
+      0% { box-shadow: 0 0 0 0 rgba(242, 217, 131, 0.9), 0 0 30px rgba(212, 175, 55, 0.7); }
+      50% { box-shadow: 0 0 0 8px rgba(242, 217, 131, 0.25), 0 0 42px rgba(212, 175, 55, 0.85); }
+      100% { box-shadow: 0 0 0 0 rgba(242, 217, 131, 0.0), 0 0 24px rgba(212, 175, 55, 0.45); }
+    }
     .stage-anim, .tab-anim { animation: fadeSlide 0.35s ease both; }
 
+    /* Gate Screen */
     #gateScreen {
       position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
       padding: 20px; background: #070604; overflow-y: auto; transition: opacity 0.45s ease;
@@ -50,6 +76,7 @@
     .gate-below-intro { margin-top: 18px; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #0a0906; }
     .gate-below-intro canvas { display: block; width: 100%; height: 150px; }
 
+    /* App Shell */
     #appShell { opacity: 0; transition: opacity 0.45s ease; }
     #appShell.visible { opacity: 1; }
     header {
@@ -98,9 +125,45 @@
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin: 16px 0 20px; }
     .tab-btn { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); cursor: pointer; font-size: 0.88rem; }
     .tab-btn.active { background: var(--gold); color: #120f08; font-weight: 700; border-color: var(--gold); }
+
+    /* A4 Printable / Structured Lesson Sheet */
+    .a4-sheet {
+      background: #14110b;
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      border-radius: 14px;
+      padding: 28px 30px;
+      margin: 0 auto 22px;
+      max-width: 794px;
+      min-height: 460px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+      position: relative;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .a4-sheet.ref-highlight {
+      border-color: var(--gold-soft) !important;
+      animation: hlPulse 1.35s ease 2;
+    }
+    .a4-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      border-bottom: 1px dashed rgba(212, 175, 55, 0.3); padding-bottom: 10px; margin-bottom: 16px;
+      font-size: 0.78rem; color: var(--gold);
+    }
+    .page-title-red { margin: 0 0 12px; font-size: 1.2rem; color: var(--err); font-weight: 800; }
+    .a4-body p { margin: 0 0 12px; line-height: 1.9; font-size: 0.98rem; }
+    .a4-point {
+      padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.025);
+      border-inline-start: 3px solid rgba(212, 175, 55, 0.45); margin-bottom: 10px;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+    .a4-point.hl-target {
+      background: rgba(242, 217, 131, 0.22);
+      border-inline-start: 4px solid #f2d983;
+      color: #fff6d1;
+      box-shadow: 0 0 0 1px rgba(242, 217, 131, 0.65);
+      font-weight: 600;
+    }
+
     .card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
-    .page-title-red { margin: 0 0 8px; font-size: 1.15rem; color: var(--err); font-weight: 800; }
-    .ref-highlight { border-color: var(--gold-soft) !important; box-shadow: 0 0 0 2px rgba(242, 217, 131, 0.55); }
     .player-wrap { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--gold); background: #090806; }
     .player-wrap canvas { display: block; width: 100%; height: 250px; }
     .controls-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
@@ -112,27 +175,42 @@
     }
     button.btn.secondary, a.btn.secondary { background: transparent; color: var(--gold-soft); }
 
-    .flip-scene { perspective: 1200px; width: 100%; min-height: 210px; cursor: pointer; }
-    .flashcard-3d { position: relative; width: 100%; min-height: 210px; transform-style: preserve-3d; transition: transform 0.65s ease; }
-    .flashcard-3d.flipped { transform: rotateY(180deg); }
-    .card-face {
-      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-      padding: 26px; border-radius: 16px; border: 1px dashed var(--gold); background: radial-gradient(circle at top, #221b0d 0%, #100e0a 75%);
+    /* Simple Click-Flip Flashcard / Term Stage */
+    .flip-scene { width: 100%; min-height: 230px; cursor: pointer; }
+    .flashcard-3d {
+      position: relative; width: 100%; min-height: 230px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
     }
-    .card-face.back { transform: rotateY(180deg); border-style: solid; border-color: var(--gold-soft); }
-    .face-badge { font-size: 0.75rem; color: var(--gold); text-transform: uppercase; margin-bottom: 10px; font-weight: 700; }
-    .face-text { font-size: 1.12rem; line-height: 1.7; font-weight: 600; }
+    .card-face {
+      min-height: 230px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      padding: 28px; border-radius: 18px; border: 1px dashed var(--gold);
+      background: radial-gradient(circle at top, #241c0d 0%, #100e0a 75%);
+    }
+    .card-face.back { border-style: solid; border-color: var(--gold-soft); background: radial-gradient(circle at bottom, #2a200e 0%, #14110b 80%); }
+    .face-badge { font-size: 0.78rem; color: var(--gold); text-transform: uppercase; margin-bottom: 10px; font-weight: 700; }
+    .face-term { font-size: 1.55rem; font-weight: 900; color: var(--gold-soft); margin-bottom: 8px; }
+    .face-text { font-size: 1.08rem; line-height: 1.75; font-weight: 600; max-width: 560px; }
 
-    .terms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-    .term-card { background: #110f0a; border: 1px solid var(--border); border-radius: 14px; padding: 15px; }
-    .term-title { color: var(--gold-soft); font-weight: 800; font-size: 1rem; margin-bottom: 6px; }
     .summary-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(212, 175, 55, 0.16); color: var(--gold-soft); font-size: 0.76rem; font-weight: 700; margin-bottom: 8px; }
+    .zobda-item {
+      padding: 14px 16px; border-radius: 12px; background: #12100b;
+      border: 1px solid rgba(212, 175, 55, 0.25); border-inline-start: 4px solid var(--gold); margin-bottom: 12px;
+    }
+    .zobda-tag { font-size: 0.74rem; color: var(--gold); font-weight: 700; margin-bottom: 4px; }
+
     .quiz-q { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px dashed rgba(212, 175, 55, 0.16); }
     .quiz-opt { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(212, 175, 55, 0.16); margin-top: 7px; cursor: pointer; }
     .quiz-opt.wrong-picked { background: var(--err-bg); border-color: var(--err); color: #ff9e99; }
     .quiz-opt.correct-opt { background: var(--ok-bg); border-color: var(--ok); color: #7ee787; }
     .feedback-box { margin-top: 10px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: #12100b; font-size: 0.88rem; }
+    .feedback-box.is-wrong { border-color: var(--err); }
+    .feedback-box.is-right { border-color: var(--ok); }
+    .score-banner {
+      padding: 14px 18px; border-radius: 14px; margin-bottom: 16px;
+      border: 1px solid var(--gold); background: rgba(212, 175, 55, 0.12);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
     .status-note { font-size: 0.84rem; color: var(--muted); margin-top: 8px; }
     iframe.video-frame { width: 100%; height: 290px; border: 0; border-radius: 12px; background: #000; }
     .lock-banner { text-align: center; padding: 36px 20px; border-radius: 16px; border: 1px solid rgba(229, 83, 75, 0.55); background: rgba(229, 83, 75, 0.08); }
@@ -241,7 +319,7 @@
       <button type="button" class="chip" id="botCloseBtn" style="padding:2px 7px;">X</button>
     </div>
     <div id="botText" style="font-size:0.84rem;color:var(--text);line-height:1.55;">
-      First lesson in every subject is FREE. Click any flashcard for a 3D flip!
+      اضغط على المصطلح أو البطاقة لقلبها، ثم استخدم «التالي» للتنقل بينها.
     </div>
     <div class="controls-row">
       <button type="button" class="btn secondary" id="botTipBtn" style="padding:6px 10px;font-size:0.78rem;" data-i18n="nextTip">Next Tip</button>
@@ -285,7 +363,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "mariam_tech_en_ar_v3";
+    const STORAGE_KEY = "mariam_tech_en_ar_v4";
     const OWNER_KEY = "MT-OWNER";
     const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     state.completed = state.completed || [];
@@ -296,75 +374,200 @@
     state.unlockedLessons = state.unlockedLessons || [];
     state.lockedOverrides = state.lockedOverrides || {};
     state.gateLayout = state.gateLayout || "behind";
-    state.lang = state.lang || "en";
+    state.lang = state.lang || "ar";
 
     const UI = {
       en: {
         motionBehind: "Motion Behind", motionBelow: "Motion Below", gateSub: "Server OS, Hardware Maintenance & Interactive Labs",
         enterBtn: "Enter Mariam Tech", badgeDefault: "Server OS & Standalone Labs", progressLabel: "Progress",
         ownerBtn: "Owner Controls", accountBtn: "Account / Intro", filterAll: "All", filterTheory: "Theory", filterLabs: "Labs",
-        tabPages: "Pages", tabSummary: "Summary (الزبدة)", tabQuiz: "Quiz", tabVideo: "Video", tabTerms: "Terms (المصطلحات)", tabCards: "Flashcards",
+        tabPages: "Pages (A4)", tabSummary: "Summary (الزبدة)", tabQuiz: "Quiz", tabVideo: "Video", tabTerms: "Terms (المصطلحات)", tabCards: "Flashcards",
         nextTip: "Next Tip", ownerTitle: "Owner Controls & Student Roster", close: "Close",
         ownerHint: "Enter owner passkey (default: MT-OWNER).", unlockOwner: "Unlock Owner Mode",
         currentAccess: "Current Lesson Access", toggleLock: "Toggle Lock / Unlock", rosterTitle: "Registered Students (localStorage)",
         completed: "Completed ✓", markDone: "Mark Complete", lockedTag: "Locked", freeTag: "Free", openTag: "Open",
-        subLocked: "Subscription Locked", pageWord: "Page", ofWord: "of", frontLabel: "Term / Question (Click to Flip)",
-        backLabel: "Definition / Answer (Click to Flip)", flipBtn: "3D Flip Card", prevBtn: "Previous", nextBtn: "Next",
-        goRef: "Go to Reference", attachPageVid: "Attach explanation video URL...", saveVid: "Save Video", watch: "Watch",
-        summaryHeading: "Lesson Summary — الزبدة", termsHeading: "Key Terms — المصطلحات", videoHeading: "Lesson Video & Media"
+        subLocked: "Subscription Locked", pageWord: "A4 Page", ofWord: "of", frontLabel: "Click Card to Flip 3D",
+        backLabel: "Definition / Answer (Click to Flip)", flipBtn: "Flip", prevBtn: "Previous", nextBtn: "Next",
+        goRef: "Go to A4 Highlight", attachPageVid: "Attach explanation video URL...", saveVid: "Save Video", watch: "Watch",
+        summaryHeading: "الزبدة — Core Lesson Points", termsHeading: "Interactive Terms Stage", videoHeading: "Lesson Video & Media",
+        gradeQuizBtn: "Grade Full Lesson Quiz", resetQuizBtn: "Reset Quiz", scoreLabel: "Score"
       },
       ar: {
         motionBehind: "حركة خلفية", motionBelow: "حركة أسفل", gateSub: "أنظمة الخوادم وصيانة الأجهزة والمختبرات التفاعلية",
         enterBtn: "دخول مريم تك", badgeDefault: "أنظمة الخوادم والمختبرات المستقلة", progressLabel: "الإنجاز",
         ownerBtn: "تحكم المالك", accountBtn: "الحساب / المقدمة", filterAll: "الكل", filterTheory: "نظري", filterLabs: "مختبرات",
-        tabPages: "صفحات الشرح", tabSummary: "الزبدة", tabQuiz: "الاختبار", tabVideo: "الفيديو", tabTerms: "المصطلحات", tabCards: "بطاقات التعريف",
+        tabPages: "صفحات الشرح (A4)", tabSummary: "الزبدة", tabQuiz: "الاختبار", tabVideo: "الفيديو", tabTerms: "المصطلحات", tabCards: "بطاقات التعريف",
         nextTip: "تلميح آخر", ownerTitle: "تحكم المالك وسجل الطلاب", close: "إغلاق",
         ownerHint: "أدخل رمز المالك (الافتراضي: MT-OWNER).", unlockOwner: "تفعيل وضع المالك",
         currentAccess: "صلاحية الدرس الحالي", toggleLock: "تبديل قفل / فتح", rosterTitle: "الطلاب المسجلون (localStorage)",
         completed: "مكتمل ✓", markDone: "تحديد كمكتمل", lockedTag: "مقفل", freeTag: "مجاني", openTag: "مفتوح",
-        subLocked: "يتطلب اشتراك", pageWord: "صفحة", ofWord: "من", frontLabel: "المصطلح / السؤال (اضغط للقلب)",
-        backLabel: "التعريف / الإجابة (اضغط للقلب)", flipBtn: "قلب البطاقة 3D", prevBtn: "السابق", nextBtn: "التالي",
-        goRef: "الذهاب إلى المرجع", attachPageVid: "أرفق رابط فيديو شرح...", saveVid: "حفظ الفيديو", watch: "مشاهدة",
-        summaryHeading: "الزبدة — ملخص الدرس", termsHeading: "المصطلحات الأساسية", videoHeading: "فيديو الدرس والروابط"
+        subLocked: "يتطلب اشتراك", pageWord: "صفحة A4", ofWord: "من", frontLabel: "اضغط على البطاقة لقلبها",
+        backLabel: "التعريف / الإجابة (اضغط للقلب)", flipBtn: "قلب البطاقة", prevBtn: "السابق", nextBtn: "التالي",
+        goRef: "الانتقال إلى التظليل في صفحة A4", attachPageVid: "أرفق رابط فيديو شرح...", saveVid: "حفظ الفيديو", watch: "مشاهدة",
+        summaryHeading: "الزبدة — النقاط الأساسية للدرس", termsHeading: "المصطلحات التفاعلية (بطاقة واحدة)", videoHeading: "فيديو الدرس والروابط",
+        gradeQuizBtn: "تصحيح اختبار الدرس كامل", resetQuizBtn: "إعادة الاختبار", scoreLabel: "النتيجة"
       }
     };
 
     const courses = [{
       id: "c1", title: "Course 1: Servers & Infrastructure", titleAr: "المقرر 1: الخوادم والبنية التحتية",
-      subjects: [{
-        id: "server-os", name: "Server OS (Windows Server 2019)", nameAr: "نظام الخوادم (Windows Server 2019)",
-        lessons: [
-          {
-            id: "t1", type: "theory", title: "1. Server OS Overview & Editions", titleAr: "1. نظرة عامة على أنظمة الخوادم والإصدارات",
-            summary: "Free opening lesson (2 pages).", summaryAr: "الدرس الأول مجاني (صفحتان).",
-            pages: [
-              { refId: "ref-t1-arch", heading: "Page 1 — Roles & Form Factors", headingAr: "صفحة 1 — الأدوار وأشكال الخوادم", body: "Rack, Blade, and Tower servers deliver centralized services.", bodyAr: "خوادم Rack وBlade وTower تقدم خدمات مركزية." },
-              { refId: "ref-t1-editions", heading: "Page 2 — Editions", headingAr: "صفحة 2 — الإصدارات", body: "Datacenter supports unlimited VMs; Standard fits lighter loads.", bodyAr: "Datacenter يدعم أجهزة افتراضية غير محدودة؛ Standard للأحمال الأخف." }
-            ],
-            summaryPoints: [{ en: "Centralize services and choose edition by VM density.", ar: "مركزة الخدمات واختيار الإصدار حسب الكثافة." }],
-            terms: [{ term: "CAL", defEn: "Client Access License.", defAr: "رخصة وصول العميل." }],
-            flash: [["Datacenter vs Standard?", "Unlimited VMs vs lighter load.", "الفرق بينهما؟", "VMs غير محدودة مقابل أحمال أخف."]],
-            quiz: [{ q: "Dense VMs edition?", qAr: "إصدار الكثافة العالية؟", opts: ["Datacenter", "Home"], optsAr: ["Datacenter", "Home"], ans: 0, refId: "ref-t1-editions", why: "Datacenter fits dense VMs.", whyAr: "يناسب الكثافة العالية." }]
-          },
-          {
-            id: "l1", type: "lab", title: "Lab 1: Post-Install Setup", titleAr: "مختبر 1: إعداد ما بعد التثبيت",
-            summary: "Static IP & hostname lab.", summaryAr: "مختبر IP ثابت واسم الجهاز.",
-            pages: [{ refId: "ref-l1-a", heading: "Page 1 — IPv4", headingAr: "صفحة 1 — IPv4", body: "Configure IPv4 in ncpa.cpl and verify via ipconfig /all.", bodyAr: "اضبط IPv4 من ncpa.cpl وتحقق بـ ipconfig /all." }],
-            summaryPoints: [{ en: "Verify with CLI.", ar: "التحقق عبر الأوامر." }],
-            terms: [{ term: "ncpa.cpl", defEn: "Network Connections applet.", defAr: "أداة اتصالات الشبكة." }],
-            flash: [["Verify IP?", "ipconfig /all", "التحقق من IP؟", "ipconfig /all"]],
-            quiz: [{ q: "Verify command?", qAr: "أمر التحقق؟", opts: ["ipconfig /all", "calc"], optsAr: ["ipconfig /all", "calc"], ans: 0, refId: "ref-l1-a", why: "Shows IP details.", whyAr: "يعرض تفاصيل IP." }]
-          }
-        ]
-      }]
+      subjects: [
+        {
+          id: "server-os", name: "Server OS (Windows Server 2019)", nameAr: "نظام الخوادم (Windows Server 2019)",
+          lessons: [
+            {
+              id: "t1", type: "theory",
+              title: "1. Server OS Overview & Editions",
+              titleAr: "1. نظرة عامة على أنظمة الخوادم والإصدارات",
+              summary: "Full A4 lesson sheets, core Zobda, full quiz with A4 highlight, interactive terms & 3D flashcards.",
+              summaryAr: "صفحات شرح A4 كاملة، زبدة الدرس، اختبار شامل مع تظليل موضع الخطأ، ومصطلحات وبطاقات 3D.",
+              pages: [
+                {
+                  refId: "ref-t1-p1",
+                  heading: "A4 Page 1 — Roles, Form Factors & Architecture",
+                  headingAr: "صفحة A4 رقم 1 — الأدوار وأشكال الخوادم والهيكلة",
+                  points: [
+                    { id: "pt-t1-rack", en: "Rack Servers mount in standard 19-inch cabinets for high-density data centers.", ar: "خوادم Rack تُركّب داخل خزائن قياسية 19 إنش لمراكز البيانات عالية الكثافة." },
+                    { id: "pt-t1-blade", en: "Blade Servers share power and cooling inside a chassis to save cabling.", ar: "خوادم Blade تشترك في الطاقة والتبريد داخل حاوية واحدة لتقليل الكابلات." },
+                    { id: "pt-t1-tower", en: "Tower Servers look like standalone PCs and fit small offices without racks.", ar: "خوادم Tower تشبه الأجهزة المكتبية وتناسب المكاتب الصغيرة بدون خزائن." }
+                  ]
+                },
+                {
+                  refId: "ref-t1-p2",
+                  heading: "A4 Page 2 — Editions, Virtualization & Licensing (CAL)",
+                  headingAr: "صفحة A4 رقم 2 — الإصدارات والافتراضية والتراخيص (CAL)",
+                  points: [
+                    { id: "pt-t1-dc", en: "Datacenter Edition supports unlimited virtualized instances and Storage Spaces Direct.", ar: "إصدار Datacenter يدعم أجهزة افتراضية غير محدودة وتقنية Storage Spaces Direct." },
+                    { id: "pt-t1-std", en: "Standard Edition suits lighter virtualization (up to 2 VMs per license pair).", ar: "إصدار Standard يناسب الأحمال الافتراضية الأخف (حتى جهازين افتراضيين لكل زوج تراخيص)." },
+                    { id: "pt-t1-cal", en: "CAL (Client Access License) is required for every user or device accessing the server.", ar: "رخصة CAL مطلوبة لكل مستخدم أو جهاز يتصل بالخادم." }
+                  ]
+                }
+              ],
+              summaryPoints: [
+                { tag: "الأدوار", en: "Centralize identity, storage, and network services.", ar: "تجميع الهوية والتخزين والخدمات الشبكية في نقطة مركزية." },
+                { tag: "الأشكال", en: "Rack (19-in), Blade (chassis), Tower (standalone).", ar: "Rack (خزائن 19 إنش)، Blade (حاوية مشتركة)، Tower (مستقل)." },
+                { tag: "الإصدارات", en: "Datacenter for dense VMs; Standard for light loads.", ar: "Datacenter للكثافة العالية؛ Standard للأحمال الخفيفة." },
+                { tag: "التراخيص", en: "Pair server licenses with User/Device CALs.", ar: "ربط تراخيص الخادم برخص CAL للمستخدم أو الجهاز." }
+              ],
+              terms: [
+                { term: "CAL", defEn: "Client Access License required for users/devices.", defAr: "رخصة وصول العميل المطلوبة للمستخدمين أو الأجهزة." },
+                { term: "Storage Spaces Direct", defEn: "Software-defined storage pooling local disks.", defAr: "تقنية تخزين برمجية تجمع الأقراص المحلية." },
+                { term: "Rack Server", defEn: "19-inch cabinet-mounted server chassis.", defAr: "خادم يُركّب داخل خزانة قياسية 19 إنش." },
+                { term: "Blade Server", defEn: "Modular server sharing power & cooling.", defAr: "خادم معياري يشارك الطاقة والتبريد." }
+              ],
+              flash: [
+                ["Datacenter vs Standard?", "Datacenter = unlimited VMs + S2D.", "الفرق بين Datacenter وStandard؟", "Datacenter = VMs غير محدودة + S2D."],
+                ["Why CAL?", "Legal access for users or devices.", "لماذا نحتاج CAL؟", "ترخيص نظامي لوصول المستخدمين أو الأجهزة."],
+                ["Rack vs Tower?", "Rack for cabinets, Tower for small offices.", "الفرق بين Rack وTower؟", "Rack للخزائن، Tower للمكاتب الصغيرة."]
+              ],
+              quiz: [
+                {
+                  q: "Which edition supports unlimited VMs and Storage Spaces Direct?",
+                  qAr: "أي إصدار يدعم أجهزة افتراضية غير محدودة وStorage Spaces Direct؟",
+                  opts: ["Datacenter", "Standard", "Essentials"],
+                  optsAr: ["Datacenter", "Standard", "Essentials"],
+                  ans: 0, refId: "ref-t1-p2", pointId: "pt-t1-dc",
+                  why: "Datacenter is built for heavy virtualization and S2D.",
+                  whyAr: "إصدار Datacenter مخصص للبيئات الافتراضية الكثيفة وS2D."
+                },
+                {
+                  q: "Which form factor mounts in a standard 19-inch cabinet?",
+                  qAr: "أي شكل يُركّب داخل خزانة قياسية 19 إنش؟",
+                  opts: ["Tower", "Rack", "Laptop"],
+                  optsAr: ["Tower", "Rack", "لابتوب"],
+                  ans: 1, refId: "ref-t1-p1", pointId: "pt-t1-rack",
+                  why: "Rack servers are engineered for 19-inch server racks.",
+                  whyAr: "خوادم Rack مصممة لرفوف 19 إنش."
+                },
+                {
+                  q: "What licenses users or devices to access Windows Server?",
+                  qAr: "ما الرخصة المطلوبة لوصول المستخدمين أو الأجهزة للخادم؟",
+                  opts: ["CAL", "BIOS", "PXE"],
+                  optsAr: ["CAL", "BIOS", "PXE"],
+                  ans: 0, refId: "ref-t1-p2", pointId: "pt-t1-cal",
+                  why: "Client Access Licenses (CAL) authorize client connections.",
+                  whyAr: "رخص CAL هي المسؤولة عن ترخيص اتصال العملاء."
+                },
+                {
+                  q: "Which server shares power and cooling inside a chassis?",
+                  qAr: "أي خادم يشارك الطاقة والتبريد داخل حاوية واحدة؟",
+                  opts: ["Blade Server", "Workstation", "Router"],
+                  optsAr: ["Blade Server", "محطة عمل", "راوتر"],
+                  ans: 0, refId: "ref-t1-p1", pointId: "pt-t1-blade",
+                  why: "Blade servers consolidate power and cooling in a shared enclosure.",
+                  whyAr: "خوادم Blade تدمج الطاقة والتبريد داخل حاوية مشتركة."
+                }
+              ]
+            },
+            {
+              id: "l1", type: "lab",
+              title: "Lab 1: Post-Install Setup",
+              titleAr: "مختبر 1: إعداد ما بعد التثبيت",
+              summary: "Standalone lab: Static IP, Hostname & Verification.",
+              summaryAr: "مختبر مستقل: IP ثابت، اسم الجهاز، والتحقق.",
+              pages: [
+                {
+                  refId: "ref-l1-p1",
+                  heading: "A4 Page 1 — Network Adapter & CLI Verification",
+                  headingAr: "صفحة A4 رقم 1 — إعداد كرت الشبكة والتحقق",
+                  points: [
+                    { id: "pt-l1-ncpa", en: "Open ncpa.cpl and set static IPv4, Subnet Mask, Gateway, and DNS.", ar: "افتح ncpa.cpl واضبط IPv4 ثابت، Subnet Mask، Gateway، وDNS." },
+                    { id: "pt-l1-cmd", en: "Run ipconfig /all and hostname to verify active settings.", ar: "شغّل ipconfig /all وhostname للتحقق من الإعدادات الفعلية." }
+                  ]
+                }
+              ],
+              summaryPoints: [
+                { tag: "الشبكة", en: "Static IP prevents DNS and AD drift.", ar: "العنوان الثابت يمنع تغير DNS وAD." },
+                { tag: "التحقق", en: "Confirm with ipconfig /all.", ar: "التحقق الفعلي عبر ipconfig /all." }
+              ],
+              terms: [
+                { term: "ncpa.cpl", defEn: "Windows Network Connections applet.", defAr: "أداة فتح اتصالات الشبكة في ويندوز." },
+                { term: "ipconfig /all", defEn: "Displays full TCP/IP configuration.", defAr: "يعرض تفاصيل TCP/IP الكاملة." }
+              ],
+              flash: [
+                ["Verify IP?", "ipconfig /all", "أمر التحقق من IP؟", "ipconfig /all"],
+                ["Adapter shortcut?", "ncpa.cpl", "اختصار الشبكة؟", "ncpa.cpl"]
+              ],
+              quiz: [
+                {
+                  q: "Which command shows full IP configuration?",
+                  qAr: "أي أمر يعرض إعدادات IP الكاملة؟",
+                  opts: ["ipconfig /all", "calc", "notepad"],
+                  optsAr: ["ipconfig /all", "calc", "notepad"],
+                  ans: 0, refId: "ref-l1-p1", pointId: "pt-l1-cmd",
+                  why: "ipconfig /all prints full adapter and DNS details.",
+                  whyAr: "يعرض تفاصيل المحول وDNS بالكامل."
+                },
+                {
+                  q: "Where do you open network adapters quickly?",
+                  qAr: "أين تفتح محولات الشبكة بسرعة؟",
+                  opts: ["ncpa.cpl", "mspaint", "regedit"],
+                  optsAr: ["ncpa.cpl", "mspaint", "regedit"],
+                  ans: 0, refId: "ref-l1-p1", pointId: "pt-l1-ncpa",
+                  why: "ncpa.cpl opens Network Connections.",
+                  whyAr: "يفتح نافذة اتصالات الشبكة."
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }];
 
     let activeCourseIdx = 0, activeSubjectIdx = 0, activeLessonId = "t1", typeFilter = "all", activeTab = "notes";
-    let playerMode = "canvas", animRunning = true, animFrameId = null, cardFlipped = false, flashIdx = 0;
-    let quizAnswers = {}, pendingHighlightRef = null, ownerUnlocked = false, botTipIdx = 0;
-    const botTips = ["First lesson is FREE. Click flashcard for 3D flip!", "Use Summary (الزبدة) for fast review."];
+    let playerMode = "canvas", animRunning = true, animFrameId = null;
+    let termIdx = 0, termFlipped = false;
+    let flashIdx = 0, flashFlipped = false;
+    let quizAnswers = {}, quizSubmitted = false;
+    let pendingHighlight = null, ownerUnlocked = false, botTipIdx = 0;
+    const botTips = [
+      "اضغط على المصطلح أو البطاقة لقلبها ثم اضغط «التالي».",
+      "في الاختبار: اختر الإجابات ثم اضغط «تصحيح اختبار الدرس كامل».",
+      "عند وجود خطأ، اضغط زر الانتقال لتظليل النقطة داخل صفحة A4."
+    ];
     const allLessons = courses.flatMap(c => c.subjects.flatMap(s => s.lessons));
     const t = k => (UI[state.lang] && UI[state.lang][k]) || UI.en[k] || k;
+
     function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateProgress(); }
     function updateProgress() {
       const pct = Math.round((state.completed.length / allLessons.length) * 100);
@@ -439,6 +642,12 @@
       setTimeout(() => { gate.style.display = "none"; }, 450);
       document.getElementById("appShell").classList.add("visible");
     }
+    function resetLessonViewState() {
+      quizAnswers = {}; quizSubmitted = false;
+      termIdx = 0; termFlipped = false;
+      flashIdx = 0; flashFlipped = false;
+      pendingHighlight = null;
+    }
     function renderNav() {
       const isAr = state.lang === "ar", q = document.getElementById("searchInput").value.trim().toLowerCase();
       const nav = document.getElementById("courseNav"); nav.innerHTML = "";
@@ -451,7 +660,7 @@
           const sb = document.createElement("button"); sb.type = "button";
           sb.className = `subject-btn ${cIdx === activeCourseIdx && sIdx === activeSubjectIdx ? "active" : ""}`;
           sb.innerHTML = `<span>${isAr ? s.nameAr : s.name}</span><span class="tag">${list.length}</span>`;
-          sb.onclick = () => { activeCourseIdx = cIdx; activeSubjectIdx = sIdx; activeLessonId = list[0].id; quizAnswers = {}; renderAll(); };
+          sb.onclick = () => { activeCourseIdx = cIdx; activeSubjectIdx = sIdx; activeLessonId = list[0].id; resetLessonViewState(); renderAll(); };
           g.appendChild(sb);
           if (cIdx === activeCourseIdx && sIdx === activeSubjectIdx) {
             list.forEach(l => {
@@ -459,7 +668,7 @@
               const done = state.completed.includes(l.id), locked = isLessonLocked(s, l);
               lb.className = `lesson-btn ${l.id === activeLessonId ? "active" : ""}`;
               lb.innerHTML = `<span>${done ? "✓ " : ""}${isAr ? l.titleAr : l.title}</span><span class="tag ${locked ? "locked" : "free"}">${locked ? t("lockedTag") : t("freeTag")}</span>`;
-              lb.onclick = () => { activeLessonId = l.id; cardFlipped = false; flashIdx = 0; quizAnswers = {}; renderAll(); };
+              lb.onclick = () => { activeLessonId = l.id; resetLessonViewState(); renderAll(); };
               g.appendChild(lb);
             });
           }
@@ -483,6 +692,7 @@
       if (btn) btn.onclick = () => { state.completed = done ? state.completed.filter(x => x !== lesson.id) : [...state.completed, lesson.id]; saveState(); renderAll(); };
     }
     function renderTabs() { document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab)); }
+
     function renderTabContent() {
       const isAr = state.lang === "ar", { subject, lesson } = getCurrentLesson(), box = document.getElementById("tabContent");
       box.innerHTML = "";
@@ -491,71 +701,184 @@
         w.innerHTML = `<div class="lock-banner"><h3 style="color:#ff9e99;">${t("subLocked")}</h3><p class="status-note">${t("ownerHint")}</p></div>`;
         box.appendChild(w); return;
       }
+
       if (activeTab === "notes") {
-        lesson.pages.forEach((pg, i) => {
-          const c = document.createElement("div"); c.className = "card no-copy"; c.id = pg.refId;
+        (lesson.pages || []).forEach((pg, i) => {
+          const sheet = document.createElement("article");
+          sheet.className = "a4-sheet no-copy";
+          sheet.id = pg.refId;
           const pVid = state.pageVideos[pg.refId] || "";
-          c.innerHTML = `<div style="font-size:0.75rem;color:var(--gold);">${t("pageWord")} ${i + 1} ${t("ofWord")} ${lesson.pages.length}</div>
-            <h3 class="page-title-red">${isAr ? pg.headingAr : pg.heading}</h3><p style="line-height:1.8;">${isAr ? pg.bodyAr : pg.body}</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;"><input type="url" value="${pVid}" placeholder="${t("attachPageVid")}" style="margin:0;flex:1;min-width:200px;" />
-            <button type="button" class="btn secondary">${t("saveVid")}</button>${pVid ? `<a class="btn secondary" href="${pVid}" target="_blank">${t("watch")}</a>` : ""}</div>`;
-          const inp = c.querySelector("input");
-          c.querySelector("button").onclick = () => { state.pageVideos[pg.refId] = inp.value.trim(); saveState(); renderTabContent(); };
-          w.appendChild(c);
+          const ptsHtml = (pg.points || []).map(pt =>
+            `<div class="a4-point" id="${pt.id}">${isAr ? pt.ar : pt.en}</div>`
+          ).join("");
+          sheet.innerHTML = `
+            <div class="a4-header">
+              <span>${t("pageWord")} ${i + 1} ${t("ofWord")} ${lesson.pages.length}</span>
+              <span>A4 • MARIAM TECH</span>
+            </div>
+            <h3 class="page-title-red">${isAr ? pg.headingAr : pg.heading}</h3>
+            <div class="a4-body">${ptsHtml}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid rgba(212,175,55,0.2);">
+              <input type="url" value="${pVid}" placeholder="${t("attachPageVid")}" style="margin:0;flex:1;min-width:200px;" />
+              <button type="button" class="btn secondary">${t("saveVid")}</button>
+              ${pVid ? `<a class="btn secondary" href="${pVid}" target="_blank" rel="noopener noreferrer">${t("watch")}</a>` : ""}
+            </div>`;
+          const inp = sheet.querySelector("input");
+          sheet.querySelector("button").onclick = () => { state.pageVideos[pg.refId] = inp.value.trim(); saveState(); renderTabContent(); };
+          w.appendChild(sheet);
         });
       } else if (activeTab === "summary") {
-        w.innerHTML = `<div class="card"><span class="summary-pill">AL-ZOBDA</span><h3 style="color:var(--gold-soft);">${t("summaryHeading")}</h3>${(lesson.summaryPoints || []).map((p, i) => `<div class="card"><strong>${i + 1}.</strong> ${isAr ? p.ar : p.en}</div>`).join("")}</div>`;
+        const pts = lesson.summaryPoints || [];
+        w.innerHTML = `<div class="card">
+          <span class="summary-pill">AL-ZOBDA</span>
+          <h3 style="color:var(--gold-soft);margin:4px 0 14px;">${t("summaryHeading")}</h3>
+          ${pts.map((p, i) => `
+            <div class="zobda-item">
+              <div class="zobda-tag">${i + 1}. ${p.tag || ""}</div>
+              <div style="line-height:1.7;">${isAr ? p.ar : p.en}</div>
+            </div>`).join("")}
+        </div>`;
       } else if (activeTab === "terms") {
-        w.innerHTML = `<div class="card"><h3 style="color:var(--gold-soft);">${t("termsHeading")}</h3><div class="terms-grid">${(lesson.terms || []).map(x => `<div class="term-card"><div class="term-title">${x.term}</div><div>${isAr ? x.defAr : x.defEn}</div></div>`).join("")}</div></div>`;
-      } else if (activeTab === "flashcards") {
-        const cards = lesson.flash || [["Term", "Definition", "المصطلح", "التعريف"]], c = document.createElement("div"); c.className = "card";
-        const draw = () => {
-          const item = cards[flashIdx % cards.length];
-          c.innerHTML = `<div class="flip-scene" id="fcScene"><div class="flashcard-3d ${cardFlipped ? "flipped" : ""}">
-            <div class="card-face front"><div class="face-badge">${t("frontLabel")}</div><div class="face-text">${isAr ? item[2] : item[0]}</div></div>
-            <div class="card-face back"><div class="face-badge">${t("backLabel")}</div><div class="face-text">${isAr ? item[3] : item[1]}</div></div>
-          </div></div><div class="controls-row"><button type="button" class="btn" id="flipFc">${t("flipBtn")}</button><button type="button" class="btn secondary" id="nextFc">${t("nextBtn")}</button></div>`;
-          c.querySelector("#fcScene").onclick = c.querySelector("#flipFc").onclick = () => { cardFlipped = !cardFlipped; draw(); };
-          c.querySelector("#nextFc").onclick = () => { flashIdx = (flashIdx + 1) % cards.length; cardFlipped = false; draw(); };
+        const terms = lesson.terms || [{ term: "Term", defEn: "Definition", defAr: "التعريف" }];
+        const card = document.createElement("div"); card.className = "card";
+        const drawTerm = () => {
+          const cur = terms[termIdx % terms.length];
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h3 style="margin:0;color:var(--gold-soft);">${t("termsHeading")}</h3>
+              <span class="tag">${(termIdx % terms.length) + 1} / ${terms.length}</span>
+            </div>
+            <div class="flip-scene" id="termScene">
+              <div class="flashcard-3d tab-anim">
+                ${termFlipped
+                  ? `<div class="card-face back"><div class="face-badge">${t("backLabel")}</div><div class="face-text">${isAr ? cur.defAr : cur.defEn}</div></div>`
+                  : `<div class="card-face front"><div class="face-badge">${t("frontLabel")}</div><div class="face-term">${cur.term}</div></div>`
+                }
+              </div>
+            </div>
+            <div class="controls-row">
+              <button type="button" class="btn secondary" id="prevTermBtn">${t("prevBtn")}</button>
+              <button type="button" class="btn" id="nextTermBtn">${t("nextBtn")} ←</button>
+            </div>`;
+          card.querySelector("#termScene").onclick = () => { termFlipped = !termFlipped; drawTerm(); };
+          card.querySelector("#prevTermBtn").onclick = () => { termIdx = (termIdx - 1 + terms.length) % terms.length; termFlipped = false; drawTerm(); };
+          card.querySelector("#nextTermBtn").onclick = () => { termIdx = (termIdx + 1) % terms.length; termFlipped = false; drawTerm(); };
         };
-        draw(); w.appendChild(c);
+        drawTerm(); w.appendChild(card);
+      } else if (activeTab === "flashcards") {
+        const cards = lesson.flash || [["Term", "Definition", "المصطلح", "التعريف"]];
+        const card = document.createElement("div"); card.className = "card";
+        const drawCard = () => {
+          const item = cards[flashIdx % cards.length];
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h3 style="margin:0;color:var(--gold-soft);">${t("tabCards")}</h3>
+              <span class="tag">${(flashIdx % cards.length) + 1} / ${cards.length}</span>
+            </div>
+            <div class="flip-scene" id="fcScene">
+              <div class="flashcard-3d tab-anim">
+                ${flashFlipped
+                  ? `<div class="card-face back"><div class="face-badge">${t("backLabel")}</div><div class="face-text">${isAr ? item[3] : item[1]}</div></div>`
+                  : `<div class="card-face front"><div class="face-badge">${t("frontLabel")}</div><div class="face-text">${isAr ? item[2] : item[0]}</div></div>`
+                }
+              </div>
+            </div>
+            <div class="controls-row">
+              <button type="button" class="btn secondary" id="prevFcBtn">${t("prevBtn")}</button>
+              <button type="button" class="btn" id="nextFcBtn">${t("nextBtn")} ←</button>
+            </div>`;
+          card.querySelector("#fcScene").onclick = () => { flashFlipped = !flashFlipped; drawCard(); };
+          card.querySelector("#prevFcBtn").onclick = () => { flashIdx = (flashIdx - 1 + cards.length) % cards.length; flashFlipped = false; drawCard(); };
+          card.querySelector("#nextFcBtn").onclick = () => { flashIdx = (flashIdx + 1) % cards.length; flashFlipped = false; drawCard(); };
+        };
+        drawCard(); w.appendChild(card);
       } else if (activeTab === "quiz") {
-        const c = document.createElement("div"); c.className = "card";
-        (lesson.quiz || []).forEach((q, qi) => {
-          const picked = quizAnswers[qi], opts = isAr ? q.optsAr : q.opts, d = document.createElement("div"); d.className = "quiz-q";
+        const qs = lesson.quiz || [];
+        const card = document.createElement("div"); card.className = "card";
+        let correctCount = 0;
+        qs.forEach((q, qi) => { if (quizAnswers[qi] === q.ans) correctCount++; });
+
+        if (quizSubmitted) {
+          const banner = document.createElement("div");
+          banner.className = "score-banner";
+          banner.innerHTML = `<strong>${t("scoreLabel")}: ${correctCount} / ${qs.length}</strong><button type="button" class="btn secondary" id="resetQuizBtn">${t("resetQuizBtn")}</button>`;
+          card.appendChild(banner);
+        }
+
+        qs.forEach((q, qi) => {
+          const picked = quizAnswers[qi], opts = isAr ? q.optsAr : q.opts;
+          const d = document.createElement("div"); d.className = "quiz-q";
           d.innerHTML = `<strong>${qi + 1}. ${isAr ? q.qAr : q.q}</strong>`;
           opts.forEach((o, oi) => {
             const lbl = document.createElement("label"); lbl.className = "quiz-opt";
-            if (picked !== undefined) { if (oi === q.ans) lbl.classList.add("correct-opt"); if (oi === picked && picked !== q.ans) lbl.classList.add("wrong-picked"); }
+            if (quizSubmitted && picked !== undefined) {
+              if (oi === q.ans) lbl.classList.add("correct-opt");
+              if (oi === picked && picked !== q.ans) lbl.classList.add("wrong-picked");
+            }
             lbl.innerHTML = `<input type="radio" name="q${qi}" ${picked === oi ? "checked" : ""}> <span>${o}</span>`;
-            lbl.onclick = () => { quizAnswers[qi] = oi; renderTabContent(); }; d.appendChild(lbl);
+            lbl.onclick = () => { quizAnswers[qi] = oi; };
+            d.appendChild(lbl);
           });
-          if (picked !== undefined) {
-            const fb = document.createElement("div"); fb.className = "feedback-box";
-            fb.innerHTML = `<div>${isAr ? q.whyAr : q.why}</div><div class="controls-row"><button type="button" class="btn secondary">${t("goRef")}</button></div>`;
-            fb.querySelector("button").onclick = () => { pendingHighlightRef = q.refId; activeTab = "notes"; renderTabs(); renderTabContent(); };
+          if (quizSubmitted) {
+            const isRight = picked === q.ans;
+            const fb = document.createElement("div");
+            fb.className = `feedback-box ${isRight ? "is-right" : "is-wrong"}`;
+            fb.innerHTML = `
+              <div><strong>${isRight ? (isAr ? "صحيح:" : "Correct:") : (isAr ? "خطأ — سبب الخطأ:" : "Incorrect — Reason:")}</strong> ${isAr ? q.whyAr : q.why}</div>
+              ${!isRight && q.refId ? `<div class="controls-row"><button type="button" class="btn secondary" data-jump-ref="${q.refId}" data-jump-pt="${q.pointId || ""}">${t("goRef")}</button></div>` : ""}`;
+            const jumpBtn = fb.querySelector("[data-jump-ref]");
+            if (jumpBtn) {
+              jumpBtn.onclick = () => {
+                pendingHighlight = { refId: jumpBtn.dataset.jumpRef, pointId: jumpBtn.dataset.jumpPt };
+                activeTab = "notes";
+                renderTabs(); renderTabContent();
+              };
+            }
             d.appendChild(fb);
           }
-          c.appendChild(d);
+          card.appendChild(d);
         });
-        w.appendChild(c);
+
+        const actionRow = document.createElement("div");
+        actionRow.className = "controls-row";
+        actionRow.innerHTML = `<button type="button" class="btn" id="gradeQuizBtn">${t("gradeQuizBtn")}</button>`;
+        card.appendChild(actionRow);
+        w.appendChild(card);
+
+        card.querySelector("#gradeQuizBtn").onclick = () => { quizSubmitted = true; renderTabContent(); };
+        const resetBtn = card.querySelector("#resetQuizBtn");
+        if (resetBtn) resetBtn.onclick = () => { quizAnswers = {}; quizSubmitted = false; renderTabContent(); };
       } else if (activeTab === "video") {
         const saved = state.videoUrls[lesson.id] || "", embed = toEmbedUrl(saved), c = document.createElement("div"); c.className = "card";
         c.innerHTML = `<h3>${t("videoHeading")}</h3><div class="player-wrap" id="vp"></div>
           <input id="vidInp" type="url" value="${saved}" placeholder="https://www.youtube.com/watch?v=..." style="margin-top:12px;" />
-          <button type="button" class="btn" id="saveVidBtn">Save Link</button>`;
+          <button type="button" class="btn" id="saveVidBtn">${t("saveVid")}</button>`;
         const vp = c.querySelector("#vp");
         if (playerMode === "ext" && embed) vp.innerHTML = `<iframe class="video-frame" src="${embed}" allowfullscreen></iframe>`;
         else { const cv = document.createElement("canvas"); vp.appendChild(cv); if (animFrameId) cancelAnimationFrame(animFrameId); animFrameId = drawCanvasScene(cv, isAr ? lesson.titleAr : lesson.title); }
         c.querySelector("#saveVidBtn").onclick = () => { const v = c.querySelector("#vidInp").value.trim(); state.videoUrls[lesson.id] = v; playerMode = v ? "ext" : "canvas"; saveState(); renderTabContent(); };
         w.appendChild(c);
       }
+
       box.appendChild(w);
-      if (pendingHighlightRef) {
-        const el = document.getElementById(pendingHighlightRef); pendingHighlightRef = null;
-        if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("ref-highlight"); setTimeout(() => el.classList.remove("ref-highlight"), 2500); }
+      if (pendingHighlight) {
+        const { refId, pointId } = pendingHighlight;
+        pendingHighlight = null;
+        const sheet = document.getElementById(refId);
+        const ptEl = pointId ? document.getElementById(pointId) : null;
+        const target = ptEl || sheet;
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (sheet) sheet.classList.add("ref-highlight");
+          if (ptEl) ptEl.classList.add("hl-target");
+          setTimeout(() => {
+            if (sheet) sheet.classList.remove("ref-highlight");
+            if (ptEl) ptEl.classList.remove("hl-target");
+          }, 3600);
+        }
       }
     }
+
     function renderRoster() {
       const box = document.getElementById("rosterList");
       box.innerHTML = state.students.length ? state.students.map(s => `<div>• <strong>${s.name}</strong> — ${s.email} (${s.at})</div>`).join("") : "No students recorded yet.";
