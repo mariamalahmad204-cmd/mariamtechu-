@@ -1,1 +1,961 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mariam Tech — Server OS &amp; Maintenance Platform</title>
+  <style>
+    :root {
+      --bg: #090806;
+      --surface: #13110d;
+      --surface-2: #1b1812;
+      --gold: #d4af37;
+      --gold-soft: #f2d983;
+      --text: #f5f2ea;
+      --muted: #b7ae99;
+      --border: rgba(212, 175, 55, 0.28);
+      --err: #e5534b;
+      --err-bg: rgba(229, 83, 75, 0.16);
+      --ok: #3fb950;
+      --ok-bg: rgba(63, 185, 80, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #211a0c 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .no-copy { -webkit-user-select: none; user-select: none; }
+
+    /* Gate Screen */
+    #gateScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #070604;
+      overflow-y: auto;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    #gateScreen.hidden-gate { opacity: 0; transform: scale(1.03); pointer-events: none; }
+    .gate-bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.55; }
+    .gate-bg-canvas.below-mode { opacity: 0.14; }
+    .gate-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 680px;
+      background: rgba(19, 17, 13, 0.92);
+      border: 1px solid var(--gold);
+      border-radius: 24px;
+      padding: 32px 26px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(12px);
+      animation: fadeUp 0.55s ease;
+    }
+    .gate-center-brand { text-align: center; margin-bottom: 20px; }
+    .gate-center-brand svg {
+      width: 68px;
+      height: 68px;
+      filter: drop-shadow(0 0 18px rgba(212, 175, 55, 0.35));
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+    .gate-title {
+      margin: 10px 0 4px;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: var(--gold-soft);
+    }
+    .gate-sub { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    .gate-controls { display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; }
+    .gate-form { display: grid; gap: 11px; max-width: 460px; margin: 0 auto; }
+    .gate-form input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .gate-below-intro {
+      margin-top: 18px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0a0906;
+    }
+    .gate-below-intro canvas { display: block; width: 100%; height: 150px; }
+
+    /* App Shell */
+    #appShell { opacity: 0; transform: translateY(12px); transition: opacity 0.45s ease, transform 0.45s ease; }
+    #appShell.visible { opacity: 1; transform: translateY(0); }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 8, 6, 0.92);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.08em; color: var(--gold-soft); }
+    .brand p { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .progress-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+    }
+    .bar { width: 110px; height: 7px; background: #292316; border-radius: 999px; overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-soft)); width: 0%; transition: width 0.3s ease; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 305px 1fr;
+      gap: 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    @media (max-width: 940px) { .layout { grid-template-columns: 1fr; } }
+
+    aside { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; height: fit-content; }
+    .search-input, input[type="url"], input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+    .filter-row { display: flex; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s ease;
+    }
+    .filter-row .chip { flex: 1; }
+    .chip.active { background: rgba(212, 175, 55, 0.2); color: var(--gold-soft); border-color: var(--gold); font-weight: 700; }
+
+    .course-group { margin-bottom: 12px; }
+    .course-title { font-size: 0.78rem; color: var(--gold); font-weight: 700; margin: 10px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .subject-btn, .lesson-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      transition: all 0.2s ease;
+    }
+    .subject-btn:hover, .lesson-btn:hover { background: var(--surface-2); border-color: var(--border); transform: translateX(3px); }
+    .subject-btn.active, .lesson-btn.active { background: rgba(212, 175, 55, 0.18); border-color: var(--gold); color: var(--gold-soft); }
+    .tag { font-size: 0.7rem; padding: 2px 7px; border-radius: 999px; background: rgba(212, 175, 55, 0.14); color: var(--gold-soft); white-space: nowrap; }
+    .tag.locked { background: rgba(229, 83, 75, 0.2); color: #ff9e99; }
+    .tag.free { background: rgba(63, 185, 80, 0.2); color: #7ee787; }
+
+    main { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; min-height: 76vh; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin: 16px 0 20px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active { background: var(--gold); color: #120f08; font-weight: 700; border-color: var(--gold); }
+
+    .stage-anim { animation: fadeSlide 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes floatSlow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes botBounce { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-7px) rotate(5deg); } }
+
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .page-title-red {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      color: var(--err);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .ref-highlight {
+      border-color: var(--gold-soft) !important;
+      box-shadow: 0 0 0 2px rgba(242, 217, 131, 0.5), 0 0 32px rgba(212, 175, 55, 0.3);
+      transform: scale(1.01);
+    }
+    .player-wrap { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--gold); background: #090806; }
+    .player-wrap canvas { display: block; width: 100%; height: 250px; }
+    .controls-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+
+    button.btn, a.btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+      background: linear-gradient(135deg, var(--gold), #b48a1c);
+      color: #120f08;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: transform 0.16s ease, opacity 0.2s ease;
+    }
+    button.btn:hover, a.btn:hover { transform: translateY(-1px); }
+    button.btn.secondary, a.btn.secondary { background: transparent; color: var(--gold-soft); }
+
+    .flashcard {
+      min-height: 165px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      border-radius: 14px;
+      border: 1px dashed var(--gold);
+      background: #100e0a;
+      cursor: pointer;
+      font-size: 1.06rem;
+      transition: transform 0.35s ease, background 0.25s ease;
+    }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .flashcard.flipped > span { transform: rotateY(180deg); }
+
+    .quiz-q { margin-bottom: 18px; }
+    .quiz-opt {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 12px; border-radius: 9px;
+      border: 1px solid rgba(212, 175, 55, 0.16);
+      margin-top: 6px; cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .quiz-opt.wrong-picked { background: var(--err-bg); border-color: var(--err); color: #ff9e99; }
+    .quiz-opt.correct-opt { background: var(--ok-bg); border-color: var(--ok); color: #7ee787; }
+    .feedback-box {
+      margin-top: 10px; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: #12100b; font-size: 0.88rem;
+      animation: fadeSlide 0.25s ease;
+    }
+    .feedback-box.is-wrong { border-color: var(--err); }
+    .feedback-box.is-right { border-color: var(--ok); }
+    .status-note { font-size: 0.84rem; color: var(--muted); margin-top: 8px; }
+    iframe.video-frame { width: 100%; height: 290px; border: 0; border-radius: 12px; background: #000; }
+
+    .lock-banner {
+      text-align: center;
+      padding: 36px 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(229, 83, 75, 0.55);
+      background: rgba(229, 83, 75, 0.08);
+    }
+
+    /* Floating Interactive Robot */
+    #botFab {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 50;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      background: radial-gradient(circle at 30% 30%, #2a210d, #110f0a);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      animation: botBounce 2.8s ease-in-out infinite;
+    }
+    #botBubble {
+      position: fixed;
+      right: 20px;
+      bottom: 90px;
+      z-index: 50;
+      width: 280px;
+      background: var(--surface);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+      display: none;
+      animation: fadeSlide 0.22s ease;
+    }
+    #botBubble.open { display: block; }
+
+    /* Modal */
+    #modalBackdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(0, 0, 0, 0.72);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    #modalBackdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 560px; max-height: 82vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--gold); border-radius: 18px; padding: 22px;
+    }
+  </style>
+</head>
+<body>
+  <section id="gateScreen" aria-label="Mariam Tech Entrance">
+    <canvas id="gateBgCanvas" class="gate-bg-canvas"></canvas>
+    <div class="gate-shell">
+      <div class="gate-controls">
+        <button type="button" class="chip active" id="gateBgBehindBtn">Motion Behind</button>
+        <button type="button" class="chip" id="gateBgBelowBtn">Motion Below</button>
+      </div>
+      <div class="gate-center-brand">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="58" height="58" rx="16" stroke="#d4af37" stroke-width="2.2" fill="#14110b" />
+          <path d="M15 44V20L32 36L49 20V44" stroke="#f2d983" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="32" cy="49" r="2.8" fill="#d4af37" />
+        </svg>
+        <h2 class="gate-title">MARIAM TECH</h2>
+        <p class="gate-sub">Server OS, Hardware Maintenance &amp; Interactive Labs</p>
+      </div>
+
+      <form id="studentLoginForm" class="gate-form">
+        <input id="studentName" type="text" required placeholder="Student Full Name" />
+        <input id="studentEmail" type="email" required placeholder="Student Email Address" />
+        <div class="controls-row" style="justify-content:center;">
+          <button type="submit" class="btn">Enter Mariam Tech</button>
+          <button type="button" class="btn secondary" id="guestEnterBtn">Continue as Guest</button>
+        </div>
+      </form>
+
+      <div id="gateBelowWrap" class="gate-below-intro" style="display:none;">
+        <canvas id="gateBelowCanvas"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <div id="appShell">
+    <header>
+      <div class="brand">
+        <svg width="40" height="40" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="58" height="58" rx="16" stroke="#d4af37" stroke-width="2.2" fill="#14110b" />
+          <path d="M15 44V20L32 36L49 20V44" stroke="#f2d983" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div>
+          <h1>MARIAM TECH</h1>
+          <p id="studentBadge">Server OS &amp; Standalone Labs</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="progress-box">
+          <span>Progress: <strong id="progressText">0%</strong></span>
+          <div class="bar"><span id="progressBar"></span></div>
+        </div>
+        <button type="button" class="btn secondary" id="ownerBtn">Owner Controls</button>
+        <button type="button" class="btn secondary" id="reopenGateBtn">Account / Intro</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside>
+        <input id="searchInput" class="search-input" type="search" placeholder="Search subjects, lessons, labs..." />
+        <div class="filter-row">
+          <button type="button" class="chip active" data-type="all">All</button>
+          <button type="button" class="chip" data-type="theory">Theory</button>
+          <button type="button" class="chip" data-type="lab">Labs</button>
+        </div>
+        <div id="courseNav"></div>
+      </aside>
+
+      <main>
+        <div id="lessonHeader"></div>
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="notes">Pages</button>
+          <button type="button" class="tab-btn" data-tab="flashcards">Flashcards</button>
+          <button type="button" class="tab-btn" data-tab="quiz">Quiz</button>
+          <button type="button" class="tab-btn" data-tab="attachments">Media &amp; Links</button>
+        </div>
+        <div id="tabContent"></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="botBubble">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <strong style="color:var(--gold-soft);">Mariam Bot</strong>
+      <button type="button" class="chip" id="botCloseBtn" style="padding:2px 7px;">X</button>
+    </div>
+    <div id="botText" style="font-size:0.84rem;color:var(--text);line-height:1.5;">
+      First lesson in every subject is FREE. Locked lessons require Owner unlock. Wrong quiz answers give a direct Reference jump!
+    </div>
+    <div class="controls-row">
+      <button type="button" class="btn secondary" id="botTipBtn" style="padding:6px 10px;font-size:0.78rem;">Next Tip</button>
+    </div>
+  </div>
+  <button type="button" id="botFab" aria-label="Interactive Robot Assistant">
+    <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+      <line x1="18" y1="3" x2="18" y2="9" stroke="#f2d983" stroke-width="2.2" stroke-linecap="round" />
+      <circle cx="18" cy="3" r="2.2" fill="#d4af37" />
+      <rect x="7" y="9" width="22" height="18" rx="6" fill="#1b1812" stroke="#d4af37" stroke-width="2" />
+      <circle cx="14" cy="18" r="2.2" fill="#f2d983" />
+      <circle cx="22" cy="18" r="2.2" fill="#f2d983" />
+      <path d="M13 23H23" stroke="#d4af37" stroke-width="2" stroke-linecap="round" />
+    </svg>
+  </button>
+
+  <div id="modalBackdrop">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;color:var(--gold-soft);">Owner Controls &amp; Student Roster</h3>
+        <button type="button" class="chip" id="closeModalBtn">Close</button>
+      </div>
+      <div id="ownerAuthBox">
+        <p class="status-note">Enter owner passkey to lock/unlock lessons and view registered students (default: <code>MT-OWNER</code>).</p>
+        <input id="ownerPassInput" type="password" placeholder="Owner Passkey" />
+        <button type="button" class="btn" id="ownerLoginBtn">Unlock Owner Mode</button>
+      </div>
+      <div id="ownerPanelBox" style="display:none;">
+        <div class="card">
+          <strong>Current Lesson Access</strong>
+          <div class="controls-row">
+            <button type="button" class="btn" id="toggleLockLessonBtn">Toggle Lock / Unlock</button>
+          </div>
+        </div>
+        <div class="card">
+          <strong>Registered Students (localStorage)</strong>
+          <div id="rosterList" class="status-note">No students recorded yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "mariam_tech_en_v2";
+    const OWNER_KEY = "MT-OWNER";
+    const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    state.completed = state.completed || [];
+    state.videoUrls = state.videoUrls || {};
+    state.pageVideos = state.pageVideos || {};
+    state.student = state.student || null;
+    state.students = state.students || [];
+    state.unlockedLessons = state.unlockedLessons || [];
+    state.lockedOverrides = state.lockedOverrides || {};
+    state.gateLayout = state.gateLayout || "behind";
+
+    const courses = [
+      {
+        id: "c1",
+        title: "Course 1: Servers & Infrastructure",
+        subjects: [
+          {
+            id: "server-os",
+            name: "Server OS (Windows Server 2019)",
+            lessons: [
+              {
+                id: "t1", type: "theory",
+                title: "1. Server OS Overview & Editions",
+                summary: "Free opening lesson: roles, form factors, and editions.",
+                pages: [
+                  { refId: "ref-t1-arch", heading: "Roles & Form Factors", body: "Servers deliver centralized services to clients. Hardware form factors include Rack, Blade, and Tower chassis." },
+                  { refId: "ref-t1-editions", heading: "Editions & Licensing", body: "Datacenter supports unlimited virtualized instances and Storage Spaces Direct; Standard fits lighter virtualization." }
+                ],
+                flash: [["Standard vs Datacenter?", "Datacenter supports unlimited VMs and Storage Spaces Direct."], ["Three server form factors?", "Rack, Blade, and Tower."]],
+                quiz: [{ q: "Which edition best fits dense virtualization?", opts: ["Datacenter", "Essentials", "Home Client"], ans: 0, refId: "ref-t1-editions", why: "Datacenter is designed for high-density virtualized workloads." }],
+                hasIntroPlayer: true
+              },
+              { id: "t2", type: "theory", title: "2. Planning & Installation Modes", summary: "Server Core vs Desktop Experience.", pages: [{ refId: "ref-t2-modes", heading: "Installation Modes", body: "Server Core reduces attack surface and memory footprint; Desktop Experience provides a full GUI." }], flash: [["Server Core advantage?", "Smaller attack surface and lower resource usage."]], quiz: [{ q: "Which mode reduces attack surface the most?", opts: ["Server Core", "Desktop Experience", "UEFI Setup"], ans: 0, refId: "ref-t2-modes", why: "Server Core removes unnecessary GUI components." }] },
+              { id: "t3", type: "theory", title: "3. Post-Installation Configuration", summary: "Hostname, static IPv4, time zone.", pages: [{ refId: "ref-t3-ip", heading: "Static Addressing", body: "Assign static IPv4, subnet mask, gateway, and DNS before promoting server roles." }], flash: [["Why static IP?", "Clients and AD require a fixed address."]], quiz: [{ q: "First step before role promotion?", opts: ["Static IP & Hostname", "Disable NIC", "Remove Firewall"], ans: 0, refId: "ref-t3-ip", why: "Static IP prevents DNS and AD failures." }] },
+              { id: "t4", type: "theory", title: "4. DHCP Service Fundamentals", summary: "Scopes, reservations, leases.", pages: [{ refId: "ref-t4-dhcp", heading: "Scopes & Reservations", body: "DHCP leases IP ranges automatically; reservations bind a MAC address to a fixed IP." }], flash: [["DHCP reservation?", "Binding MAC to a fixed IP."]], quiz: [{ q: "What binds MAC to a fixed IP?", opts: ["Reservation", "PTR Record", "GPO Link"], ans: 0, refId: "ref-t4-dhcp", why: "Reservations keep a consistent IP via DHCP." }] },
+              { id: "t5", type: "theory", title: "5. DNS Name Resolution", summary: "Forward/Reverse zones & records.", pages: [{ refId: "ref-t5-dns", heading: "Zones & Records", body: "Active Directory relies on DNS SRV and A records to locate domain controllers." }], flash: [["PTR record?", "Reverse lookup from IP to name."]], quiz: [{ q: "Maps hostname to IPv4?", opts: ["A Record", "MX Record", "TXT Record"], ans: 0, refId: "ref-t5-dns", why: "A records resolve names to IPv4." }] },
+              { id: "t6", type: "theory", title: "6. Active Directory Domain Services", summary: "Domains, OUs, users, groups.", pages: [{ refId: "ref-t6-adds", heading: "OUs & Identity", body: "Organizational Units structure accounts for delegation and Group Policy." }], flash: [["Purpose of OU?", "Organize objects and apply GPO."]], quiz: [{ q: "Structures objects for GPO?", opts: ["Organizational Units", "Recycle Bin", "Notepad"], ans: 0, refId: "ref-t6-adds", why: "OUs organize accounts and inheritance." }] },
+              { id: "t7", type: "theory", title: "7. Group Policy Objects (GPO)", summary: "Inheritance & verification.", pages: [{ refId: "ref-t7-gpo", heading: "Policy Refresh", body: "Use gpupdate /force to refresh and gpresult /h to inspect applied settings." }], flash: [["Force refresh?", "gpupdate /force"]], quiz: [{ q: "Forces policy refresh?", opts: ["gpupdate /force", "chkdsk", "diskpart"], ans: 0, refId: "ref-t7-gpo", why: "gpupdate /force triggers immediate update." }] },
+              { id: "l1", type: "lab", title: "Lab 1: Post-Install Setup", summary: "Standalone lab: rename & static IP.", pages: [{ refId: "ref-l1", heading: "Lab Steps", body: "Configure static IPv4 in ncpa.cpl and verify hostname." }], flash: [["Adapter applet?", "ncpa.cpl"]], quiz: [{ q: "Edit IPv4 in?", opts: ["Adapter Properties", "Paint", "Snipping Tool"], ans: 0, refId: "ref-l1", why: "IPv4 lives in adapter properties." }] },
+              { id: "l2", type: "lab", title: "Lab 2: DHCP Scope & Authorization", summary: "Standalone lab: scope & authorize.", pages: [{ refId: "ref-l2", heading: "Lab Steps", body: "Create DHCP scope with options and authorize server." }], flash: [["After scope?", "Authorize server."]], quiz: [{ q: "Required after scope?", opts: ["Authorize server", "Format C:", "Pull cable"], ans: 0, refId: "ref-l2", why: "Unauthorized DHCP cannot serve AD leases." }] },
+              { id: "l3", type: "lab", title: "Lab 3: Reservation & Lease Test", summary: "Standalone lab: ipconfig checks.", pages: [{ refId: "ref-l3", heading: "Lab Steps", body: "Reserve IP and test with ipconfig /release and /renew." }], flash: [["Lease details?", "ipconfig /all"]], quiz: [{ q: "Renew DHCP lease?", opts: ["ipconfig /renew", "calc", "whoami"], ans: 0, refId: "ref-l3", why: "ipconfig /renew requests a fresh lease." }] },
+              { id: "l4", type: "lab", title: "Lab 4: Promote Domain Controller", summary: "Standalone lab: AD DS & DSRM.", pages: [{ refId: "ref-l4", heading: "Lab Steps", body: "Promote to DC, set DSRM password, and reboot." }], flash: [["Recovery password?", "DSRM"]], quiz: [{ q: "Required in DC promotion?", opts: ["DSRM password", "Printer cable", "BIOS reset"], ans: 0, refId: "ref-l4", why: "DSRM protects restore mode." }] },
+              { id: "l5", type: "lab", title: "Lab 5: OUs, Users & Groups", summary: "Standalone lab: dsa.msc hierarchy.", pages: [{ refId: "ref-l5", heading: "Lab Steps", body: "Create OUs, users, and security groups." }], flash: [["AD Users & Computers?", "dsa.msc"]], quiz: [{ q: "Best delegation?", opts: ["OUs & Groups", "Shared Admin", "No passwords"], ans: 0, refId: "ref-l5", why: "Least-privilege grouping." }] },
+              { id: "l6", type: "lab", title: "Lab 6: Join Client01 to Domain", summary: "Standalone lab: DNS & join.", pages: [{ refId: "ref-l6", heading: "Lab Steps", body: "Set Preferred DNS to DC IP and join domain." }], flash: [["Join prerequisite?", "Reachable AD DNS."]], quiz: [{ q: "Client01 DNS target?", opts: ["Domain Controller IP", "Loopback only", "Empty"], ans: 0, refId: "ref-l6", why: "Domain join queries DNS SRV records." }] },
+              { id: "l7", type: "lab", title: "Lab 7: Verify DNS Records", summary: "Standalone lab: nslookup check.", pages: [{ refId: "ref-l7", heading: "Lab Steps", body: "Inspect Forward Lookup Zones and test nslookup." }], flash: [["DNS query tool?", "nslookup"]], quiz: [{ q: "Host A records live in?", opts: ["Forward Lookup Zones", "Temp folder", "Taskbar"], ans: 0, refId: "ref-l7", why: "Forward zones map names to IPs." }] },
+              { id: "l8", type: "lab", title: "Lab 8: Create & Verify GPO", summary: "Standalone lab: gpmc.msc & gpresult.", pages: [{ refId: "ref-l8", heading: "Lab Steps", body: "Link GPO to OU, run gpupdate /force, verify." }], flash: [["GPO console?", "gpmc.msc"]], quiz: [{ q: "Verify applied GPOs?", opts: ["gpresult /r", "ping", "ver"], ans: 0, refId: "ref-l8", why: "gpresult reports effective GPOs." }] }
+            ]
+          },
+          { id: "hw-diag", name: "Hardware Diagnostics", lessons: [{ id: "hw1", type: "theory", title: "1. Component Fault Isolation (Free)", summary: "Free first lesson in Hardware Diagnostics.", pages: [{ refId: "ref-hw1", heading: "Diagnostic Order", body: "Start with visual inspection and power rails." }], flash: [["Disk health?", "SMART"]], quiz: [{ q: "First fault check?", opts: ["Visual & power", "BIOS clear", "Ignore heat"], ans: 0, refId: "ref-hw1", why: "Safe visual checks first." }] }, { id: "hw2", type: "theory", title: "2. Memory & Storage Stress Tests", summary: "Locked subscription lesson.", pages: [{ refId: "ref-hw2", heading: "Stress Testing", body: "Run memory and SMART diagnostics under load." }], flash: [["RAM test?", "Diagnostic pass"]], quiz: [{ q: "Before replacing RAM?", opts: ["Verify slots & test", "Scrap board", "Skip test"], ans: 0, refId: "ref-hw2", why: "Isolate slot vs module." }] }] },
+          { id: "net-basic", name: "TCP/IP Networking", lessons: [{ id: "n1", type: "theory", title: "1. Subnetting & Routing (Free)", summary: "Free first lesson in Networking.", pages: [{ refId: "ref-n1", heading: "Gateway Role", body: "Default gateway routes off-subnet traffic." }], flash: [["Reachability?", "ping"]], quiz: [{ q: "Off-subnet routing?", opts: ["Default Gateway", "Screensaver", "Clipboard"], ans: 0, refId: "ref-n1", why: "Gateway exits subnet." }] }, { id: "n2", type: "theory", title: "2. VLANs & Trunking", summary: "Locked subscription lesson.", pages: [{ refId: "ref-n2", heading: "Segmentation", body: "VLANs isolate broadcast domains." }], flash: [["Isolation?", "VLAN"]], quiz: [{ q: "VLAN benefit?", opts: ["Broadcast isolation", "More RAM", "Lower ping"], ans: 0, refId: "ref-n2", why: "Segments traffic." }] }] },
+          { id: "win-client", name: "Windows 10/11 Admin", lessons: [{ id: "w1", type: "theory", title: "1. Drivers & Disks (Free)", summary: "Free first lesson in Windows Admin.", pages: [{ refId: "ref-w1", heading: "Driver Hygiene", body: "Install chipset and NIC drivers first." }], flash: [["Driver console?", "Device Manager"]], quiz: [{ q: "Missing drivers?", opts: ["Device Manager", "Calculator", "WordPad"], ans: 0, refId: "ref-w1", why: "Shows driver status." }] }] },
+          { id: "sec-ops", name: "Security & Backup", lessons: [{ id: "s1", type: "theory", title: "1. 3-2-1 Backups (Free)", summary: "Free first lesson in Security.", pages: [{ refId: "ref-s1", heading: "3-2-1 Rule", body: "3 copies, 2 media types, 1 offsite." }], flash: [["Backup rule?", "3-2-1"]], quiz: [{ q: "Goal of backups?", opts: ["Data recovery", "Fan speed", "UI theme"], ans: 0, refId: "ref-s1", why: "Protects against loss." }] }] }
+        ]
+      },
+      {
+        id: "c2", title: "Course 2: Support & Services",
+        subjects: Array.from({ length: 5 }, (_, i) => ({
+          id: `c2-s${i + 1}`, name: `Support Module ${i + 1}`,
+          lessons: [
+            { id: `c2-l${i + 1}a`, type: "theory", title: `1. Triage Intro ${i + 1} (Free)`, summary: "Free first lesson.", pages: [{ refId: `ref-c2-${i}-a`, heading: "Triage", body: "Log symptoms and verify scope." }], flash: [["First step?", "Log & verify"]], quiz: [{ q: "On new ticket?", opts: ["Log symptoms", "Close", "Guess"], ans: 0, refId: `ref-c2-${i}-a`, why: "Accurate triage." }] },
+            { id: `c2-l${i + 1}b`, type: "theory", title: `2. Escalation SLA ${i + 1}`, summary: "Locked subscription lesson.", pages: [{ refId: `ref-c2-${i}-b`, heading: "SLA", body: "Escalate blockers with logs." }], flash: [["Escalation?", "Attach logs"]], quiz: [{ q: "Include in escalation?", opts: ["Logs & steps", "Nothing", "Screenshot only"], ans: 0, refId: `ref-c2-${i}-b`, why: "Speeds L2/L3 fix." }] }
+          ]
+        }))
+      },
+      {
+        id: "c3", title: "Course 3: Virtualization & Cloud",
+        subjects: Array.from({ length: 5 }, (_, i) => ({
+          id: `c3-s${i + 1}`, name: `Virtualization Module ${i + 1}`,
+          lessons: [
+            { id: `c3-l${i + 1}a`, type: "theory", title: `1. Hyper-V Intro ${i + 1} (Free)`, summary: "Free first lesson.", pages: [{ refId: `ref-c3-${i}-a`, heading: "Checkpoints", body: "Take checkpoints before changes." }], flash: [["Type?", "Type 1"]], quiz: [{ q: "Checkpoints?", opts: ["Rollback", "More VRAM", "Overclock"], ans: 0, refId: `ref-c3-${i}-a`, why: "Safe rollback." }] }
+          ]
+        }))
+      },
+      {
+        id: "c4", title: "Course 4: Capstone & Labs",
+        subjects: Array.from({ length: 5 }, (_, i) => ({
+          id: `c4-s${i + 1}`, name: `Capstone ${i + 1}`,
+          lessons: [
+            { id: `c4-l${i + 1}a`, type: "lab", title: `1. Capstone Lab ${i + 1} (Free)`, summary: "Free first lab.", pages: [{ refId: `ref-c4-${i}-a`, heading: "Verification", body: "Validate DNS, DHCP, AD, and GPO." }], flash: [["After lab?", "Verify"]], quiz: [{ q: "After lab?", opts: ["Verify & log", "Skip", "Delete"], ans: 0, refId: `ref-c4-${i}-a`, why: "Confirms readiness." }] }
+          ]
+        }))
+      }
+    ];
+
+    let activeCourseIdx = 0, activeSubjectIdx = 0, activeLessonId = "t1", typeFilter = "all", activeTab = "notes";
+    let playerMode = "canvas", animRunning = true, animFrameId = null, cardFlipped = false;
+    let quizAnswers = {}, pendingHighlightRef = null, ownerUnlocked = false;
+    let botTipIdx = 0;
+    const botTips = [
+      "First lesson in every subject is free; remaining lessons are locked by subscription until you unlock them as Owner.",
+      "Every content block in Pages is a reference card with a red heading and its own video link slot.",
+      "In Quiz, wrong choices turn red and show Go to Reference to jump straight to the exact page."
+    ];
+
+    const allLessons = courses.flatMap(c => c.subjects.flatMap(s => s.lessons));
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateProgress(); }
+    function updateProgress() {
+      const pct = Math.round((state.completed.length / allLessons.length) * 100);
+      document.getElementById("progressText").textContent = `${pct}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+    function isLessonFreeFirst(subj, lesson) { return subj.lessons[0] && subj.lessons[0].id === lesson.id; }
+    function isLessonLocked(subj, lesson) {
+      if (ownerUnlocked) return false;
+      if (state.lockedOverrides[lesson.id] === false) return false;
+      if (state.lockedOverrides[lesson.id] === true) return true;
+      if (isLessonFreeFirst(subj, lesson)) return false;
+      return !state.unlockedLessons.includes(lesson.id);
+    }
+    function getCurrentLesson() {
+      for (const c of courses) for (const s of c.subjects) {
+        const found = s.lessons.find(l => l.id === activeLessonId);
+        if (found) return { course: c, subject: s, lesson: found };
+      }
+      return { course: courses[0], subject: courses[0].subjects[0], lesson: courses[0].subjects[0].lessons[0] };
+    }
+    function toEmbedUrl(url) {
+      if (!url) return "";
+      const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/);
+      return yt ? `https://www.youtube.com/embed/${yt[1]}` : url;
+    }
+
+    function drawCanvasScene(canvas, titleText, compact = false) {
+      const ctx = canvas.getContext("2d");
+      let t = 0;
+      const pts = Array.from({ length: 16 }, (_, i) => ({ x: (i * 89) % 760 + 20, y: (i * 47) % 210 + 20, s: 0.35 + (i % 4) * 0.14 }));
+      function frame() {
+        const w = canvas.width = canvas.clientWidth || 760;
+        const h = canvas.height = compact ? 150 : 250;
+        ctx.clearRect(0, 0, w, h);
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, "#151109"); g.addColorStop(1, "#080705");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(212,175,55,0.25)";
+        pts.forEach((p, i) => {
+          const x = (p.x + Math.sin(t * p.s + i) * 20 + w) % w;
+          const y = (p.y + Math.cos(t * p.s + i) * 12 + h) % h;
+          ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fillStyle = "#f2d983"; ctx.fill();
+          const n = pts[(i + 1) % pts.length];
+          const nx = (n.x + Math.sin(t * n.s + i + 1) * 20 + w) % w;
+          const ny = (n.y + Math.cos(t * n.s + i + 1) * 12 + h) % h;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(nx, ny); ctx.stroke();
+        });
+        if (!compact) {
+          ctx.fillStyle = "#f2d983"; ctx.font = "bold 20px system-ui, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("MARIAM TECH", w / 2, h / 2 - 10);
+          ctx.fillStyle = "#f5f2ea"; ctx.font = "14px system-ui, sans-serif";
+          ctx.fillText(titleText, w / 2, h / 2 + 18);
+        }
+        if (animRunning) t += 0.025;
+        return requestAnimationFrame(frame);
+      }
+      return frame();
+    }
+
+    function applyGateLayout() {
+      const bgCanvas = document.getElementById("gateBgCanvas");
+      const belowWrap = document.getElementById("gateBelowWrap");
+      const belowCanvas = document.getElementById("gateBelowCanvas");
+      const isBelow = state.gateLayout === "below";
+      bgCanvas.classList.toggle("below-mode", isBelow);
+      belowWrap.style.display = isBelow ? "block" : "none";
+      document.getElementById("gateBgBehindBtn").classList.toggle("active", !isBelow);
+      document.getElementById("gateBgBelowBtn").classList.toggle("active", isBelow);
+      if (isBelow) drawCanvasScene(belowCanvas, "MARIAM TECH", true);
+    }
+
+    function enterApp(studentObj) {
+      if (studentObj) {
+        state.student = studentObj;
+        if (studentObj.email) {
+          const exists = state.students.some(x => x.email === studentObj.email);
+          if (!exists) state.students.push({ name: studentObj.name, email: studentObj.email, at: new Date().toISOString().slice(0, 10) });
+        }
+        saveState();
+      }
+      const s = state.student;
+      document.getElementById("studentBadge").textContent = s ? `${s.name} • ${s.email || "Guest"}` : "Server OS & Standalone Labs";
+      const gate = document.getElementById("gateScreen");
+      const shell = document.getElementById("appShell");
+      gate.classList.add("hidden-gate");
+      setTimeout(() => { gate.style.display = "none"; }, 460);
+      shell.classList.add("visible");
+    }
+
+    function reopenGate() {
+      const gate = document.getElementById("gateScreen");
+      gate.style.display = "flex";
+      requestAnimationFrame(() => gate.classList.remove("hidden-gate"));
+      applyGateLayout();
+    }
+
+    function renderNav() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const nav = document.getElementById("courseNav");
+      nav.innerHTML = "";
+      courses.forEach((course, cIdx) => {
+        const group = document.createElement("div");
+        group.className = "course-group";
+        group.innerHTML = `<div class="course-title">${course.title}</div>`;
+        course.subjects.forEach((subj, sIdx) => {
+          const matching = subj.lessons.filter(l => (typeFilter === "all" || l.type === typeFilter) && (!q || l.title.toLowerCase().includes(q) || subj.name.toLowerCase().includes(q)));
+          if (!matching.length) return;
+          const sBtn = document.createElement("button");
+          sBtn.type = "button";
+          sBtn.className = `subject-btn ${cIdx === activeCourseIdx && sIdx === activeSubjectIdx ? "active" : ""}`;
+          sBtn.innerHTML = `<span>${subj.name}</span><span class="tag">${matching.length}</span>`;
+          sBtn.onclick = () => { activeCourseIdx = cIdx; activeSubjectIdx = sIdx; activeLessonId = matching[0].id; quizAnswers = {}; renderAll(); };
+          group.appendChild(sBtn);
+          if (cIdx === activeCourseIdx && sIdx === activeSubjectIdx) {
+            matching.forEach(lesson => {
+              const lBtn = document.createElement("button");
+              lBtn.type = "button";
+              const done = state.completed.includes(lesson.id);
+              const locked = isLessonLocked(subj, lesson);
+              const freeFirst = isLessonFreeFirst(subj, lesson);
+              lBtn.className = `lesson-btn ${lesson.id === activeLessonId ? "active" : ""}`;
+              lBtn.innerHTML = `<span>${done ? "✓ " : ""}${lesson.title}</span><span class="tag ${locked ? "locked" : freeFirst ? "free" : ""}">${locked ? "Locked" : freeFirst ? "Free" : "Open"}</span>`;
+              lBtn.onclick = () => { activeLessonId = lesson.id; cardFlipped = false; quizAnswers = {}; renderAll(); };
+              group.appendChild(lBtn);
+            });
+          }
+        });
+        nav.appendChild(group);
+      });
+    }
+
+    function renderHeader() {
+      const { course, subject, lesson } = getCurrentLesson();
+      const done = state.completed.includes(lesson.id);
+      const locked = isLessonLocked(subject, lesson);
+      document.getElementById("lessonHeader").innerHTML = `
+        <div class="stage-anim" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;">
+          <div>
+            <div style="font-size:0.8rem;color:var(--gold);">${course.title} • ${subject.name}</div>
+            <h2 style="margin:4px 0;">${lesson.title}</h2>
+            <p style="margin:0;color:var(--muted);font-size:0.9rem;">${lesson.summary}</p>
+          </div>
+          ${locked ? `<span class="tag locked">Subscription Locked</span>` : `<button type="button" class="btn ${done ? "secondary" : ""}" id="toggleDoneBtn">${done ? "Completed ✓" : "Mark Complete"}</button>`}
+        </div>`;
+      const doneBtn = document.getElementById("toggleDoneBtn");
+      if (doneBtn) {
+        doneBtn.onclick = () => {
+          state.completed = done ? state.completed.filter(id => id !== lesson.id) : [...state.completed, lesson.id];
+          saveState(); renderAll();
+        };
+      }
+    }
+
+    function renderVideoBox(lesson) {
+      const savedUrl = state.videoUrls[lesson.id] || "", embed = toEmbedUrl(savedUrl);
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <strong>Lesson Intro Player</strong>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="chip ${playerMode === "canvas" ? "active" : ""}" id="modeCanvas">Animated</button>
+            <button type="button" class="chip ${playerMode === "ext" ? "active" : ""}" id="modeExt">External URL</button>
+          </div>
+        </div>
+        <div class="player-wrap" id="playerViewport"></div>
+        <div class="controls-row">
+          <button type="button" class="btn secondary" id="toggleAnim">${animRunning ? "Pause" : "Play"}</button>
+          ${savedUrl ? `<a class="btn secondary" href="${savedUrl}" target="_blank" rel="noopener noreferrer">Open in New Tab</a>` : ""}
+        </div>`;
+      const viewport = card.querySelector("#playerViewport");
+      if (playerMode === "ext" && embed) viewport.innerHTML = `<iframe class="video-frame" src="${embed}" allowfullscreen loading="lazy"></iframe>`;
+      else {
+        const c = document.createElement("canvas");
+        viewport.appendChild(c);
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        animFrameId = drawCanvasScene(c, lesson.title, false);
+      }
+      card.querySelector("#modeCanvas").onclick = () => { playerMode = "canvas"; renderTabContent(); };
+      card.querySelector("#modeExt").onclick = () => {
+        if (!savedUrl) { activeTab = "attachments"; renderTabs(); renderTabContent(); return; }
+        playerMode = "ext"; renderTabContent();
+      };
+      card.querySelector("#toggleAnim").onclick = () => { animRunning = !animRunning; renderTabContent(); };
+      return card;
+    }
+
+    function renderTabs() { document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab)); }
+
+    function renderTabContent() {
+      const { subject, lesson } = getCurrentLesson();
+      const box = document.getElementById("tabContent");
+      box.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.className = "stage-anim";
+
+      if (isLessonLocked(subject, lesson)) {
+        wrapper.innerHTML = `
+          <div class="lock-banner">
+            <h3 style="margin:0 0 8px;color:#ff9e99;">Subscription Required</h3>
+            <p class="status-note">Only the first lesson in each subject is free. Open <strong>Owner Controls</strong> to unlock this lesson for students.</p>
+          </div>`;
+        box.appendChild(wrapper);
+        return;
+      }
+
+      if (activeTab === "notes") {
+        if (lesson.hasIntroPlayer || state.videoUrls[lesson.id]) wrapper.appendChild(renderVideoBox(lesson));
+        (lesson.pages || []).forEach((pg, pIdx) => {
+          const card = document.createElement("div");
+          card.className = "card no-copy";
+          card.id = pg.refId;
+          const pVid = state.pageVideos[pg.refId] || "";
+          card.innerHTML = `
+            <div style="font-size:0.75rem;color:var(--gold);margin-bottom:4px;">Page ${pIdx + 1}</div>
+            <h3 class="page-title-red">${pg.heading}</h3>
+            <p style="margin:0 0 12px;line-height:1.75;">${pg.body}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <input type="url" data-pvid="${pg.refId}" value="${pVid}" placeholder="Attach explanation video URL for this page..." style="margin:0;flex:1;min-width:220px;" />
+              <button type="button" class="btn secondary" data-save-pvid="${pg.refId}">Save Video</button>
+              ${pVid ? `<a class="btn secondary" href="${pVid}" target="_blank" rel="noopener noreferrer">Watch</a>` : ""}
+            </div>`;
+          card.querySelector(`[data-save-pvid="${pg.refId}"]`).onclick = () => {
+            const val = card.querySelector(`[data-pvid="${pg.refId}"]`).value.trim();
+            state.pageVideos[pg.refId] = val;
+            saveState(); renderTabContent();
+          };
+          wrapper.appendChild(card);
+        });
+      } else if (activeTab === "flashcards") {
+        const cards = lesson.flash || [["Term", "Definition"]];
+        let idx = 0;
+        const card = document.createElement("div");
+        card.className = "card";
+        const draw = () => {
+          const [f, b] = cards[idx];
+          card.innerHTML = `
+            <div class="flashcard ${cardFlipped ? "flipped" : ""}" id="fcBox"><span>${cardFlipped ? b : f}</span></div>
+            <div class="controls-row">
+              <button type="button" class="btn" id="flipFc">Flip Card</button>
+              <button type="button" class="btn secondary" id="nextFc">Next (${idx + 1}/${cards.length})</button>
+            </div>`;
+          card.querySelector("#fcBox").onclick = () => { cardFlipped = !cardFlipped; draw(); };
+          card.querySelector("#flipFc").onclick = () => { cardFlipped = !cardFlipped; draw(); };
+          card.querySelector("#nextFc").onclick = () => { idx = (idx + 1) % cards.length; cardFlipped = false; draw(); };
+        };
+        draw();
+        wrapper.appendChild(card);
+      } else if (activeTab === "quiz") {
+        const qs = lesson.quiz || [];
+        const card = document.createElement("div");
+        card.className = "card";
+        qs.forEach((item, qi) => {
+          const picked = quizAnswers[qi];
+          const qDiv = document.createElement("div");
+          qDiv.className = "quiz-q";
+          qDiv.innerHTML = `<strong>${qi + 1}. ${item.q}</strong>`;
+          item.opts.forEach((opt, oi) => {
+            const lbl = document.createElement("label");
+            lbl.className = "quiz-opt";
+            if (picked !== undefined) {
+              if (oi === item.ans) lbl.classList.add("correct-opt");
+              if (oi === picked && picked !== item.ans) lbl.classList.add("wrong-picked");
+            }
+            lbl.innerHTML = `<input type="radio" name="q${qi}" ${picked === oi ? "checked" : ""}> <span>${opt}</span>`;
+            lbl.onclick = () => { quizAnswers[qi] = oi; renderTabContent(); };
+            qDiv.appendChild(lbl);
+          });
+          if (picked !== undefined) {
+            const isRight = picked === item.ans;
+            const fb = document.createElement("div");
+            fb.className = `feedback-box ${isRight ? "is-right" : "is-wrong"}`;
+            fb.innerHTML = `
+              <div><strong>${isRight ? "Correct:" : "Incorrect:"}</strong> ${item.why}</div>
+              ${item.refId ? `<div class="controls-row"><button type="button" class="btn secondary" data-jump="${item.refId}">Go to Reference</button></div>` : ""}`;
+            const jumpBtn = fb.querySelector("[data-jump]");
+            if (jumpBtn) {
+              jumpBtn.onclick = () => {
+                pendingHighlightRef = jumpBtn.dataset.jump;
+                activeTab = "notes";
+                renderTabs(); renderTabContent();
+              };
+            }
+            qDiv.appendChild(fb);
+          }
+          card.appendChild(qDiv);
+        });
+        wrapper.appendChild(card);
+      } else if (activeTab === "attachments") {
+        const savedUrl = state.videoUrls[lesson.id] || "";
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <h3 style="margin-top:0;">Attach Lesson Video Link</h3>
+          <input id="videoUrlInput" type="url" value="${savedUrl}" placeholder="https://www.youtube.com/watch?v=... or MP4 URL" />
+          <div class="controls-row">
+            <button type="button" class="btn" id="saveUrlBtn">Save Link</button>
+            <button type="button" class="btn secondary" id="clearUrlBtn">Clear</button>
+            ${savedUrl ? `<a class="btn secondary" href="${savedUrl}" target="_blank" rel="noopener noreferrer">Open in New Tab</a>` : ""}
+          </div>`;
+        card.querySelector("#saveUrlBtn").onclick = () => {
+          const val = card.querySelector("#videoUrlInput").value.trim();
+          state.videoUrls[lesson.id] = val;
+          if (val) playerMode = "ext";
+          saveState(); renderTabContent();
+        };
+        card.querySelector("#clearUrlBtn").onclick = () => {
+          delete state.videoUrls[lesson.id];
+          playerMode = "canvas";
+          saveState(); renderTabContent();
+        };
+        wrapper.appendChild(card);
+      }
+
+      box.appendChild(wrapper);
+      if (pendingHighlightRef) {
+        const target = document.getElementById(pendingHighlightRef);
+        pendingHighlightRef = null;
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+          target.classList.add("ref-highlight");
+          setTimeout(() => target.classList.remove("ref-highlight"), 2500);
+        }
+      }
+    }
+
+    function renderRoster() {
+      const box = document.getElementById("rosterList");
+      if (!state.students.length) { box.textContent = "No students recorded yet."; return; }
+      box.innerHTML = state.students.map(s => `<div>• <strong>${s.name}</strong> — ${s.email} (${s.at})</div>`).join("");
+    }
+
+    function renderAll() { renderNav(); renderHeader(); renderTabs(); renderTabContent(); updateProgress(); }
+
+    document.getElementById("gateBgBehindBtn").onclick = () => { state.gateLayout = "behind"; saveState(); applyGateLayout(); };
+    document.getElementById("gateBgBelowBtn").onclick = () => { state.gateLayout = "below"; saveState(); applyGateLayout(); };
+    document.getElementById("studentLoginForm").onsubmit = (e) => {
+      e.preventDefault();
+      enterApp({ name: document.getElementById("studentName").value.trim(), email: document.getElementById("studentEmail").value.trim() });
+    };
+    document.getElementById("guestEnterBtn").onclick = () => enterApp({ name: "Guest Student", email: "" });
+    document.getElementById("reopenGateBtn").onclick = reopenGate;
+
+    document.getElementById("ownerBtn").onclick = () => {
+      document.getElementById("modalBackdrop").classList.add("open");
+      document.getElementById("ownerAuthBox").style.display = ownerUnlocked ? "none" : "block";
+      document.getElementById("ownerPanelBox").style.display = ownerUnlocked ? "block" : "none";
+      renderRoster();
+    };
+    document.getElementById("closeModalBtn").onclick = () => document.getElementById("modalBackdrop").classList.remove("open");
+    document.getElementById("ownerLoginBtn").onclick = () => {
+      if (document.getElementById("ownerPassInput").value.trim() === OWNER_KEY) {
+        ownerUnlocked = true;
+        document.getElementById("ownerAuthBox").style.display = "none";
+        document.getElementById("ownerPanelBox").style.display = "block";
+        renderRoster(); renderAll();
+      }
+    };
+    document.getElementById("toggleLockLessonBtn").onclick = () => {
+      const { subject, lesson } = getCurrentLesson();
+      const currentlyLocked = isLessonLocked(subject, lesson);
+      state.lockedOverrides[lesson.id] = !currentlyLocked;
+      saveState(); renderAll();
+    };
+
+    const botBubble = document.getElementById("botBubble");
+    document.getElementById("botFab").onclick = () => botBubble.classList.toggle("open");
+    document.getElementById("botCloseBtn").onclick = () => botBubble.classList.remove("open");
+    document.getElementById("botTipBtn").onclick = () => {
+      botTipIdx = (botTipIdx + 1) % botTips.length;
+      document.getElementById("botText").textContent = botTips[botTipIdx];
+    };
+
+    document.getElementById("searchInput").oninput = renderNav;
+    document.querySelectorAll(".chip[data-type]").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".chip[data-type]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        typeFilter = btn.dataset.type;
+        renderNav();
+      };
+    });
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => { activeTab = btn.dataset.tab; renderTabs(); renderTabContent(); };
+    });
+
+    drawCanvasScene(document.getElementById("gateBgCanvas"), "MARIAM TECH", true);
+    applyGateLayout();
+    renderAll();
+    if (state.student) enterApp(state.student);
+  </script>
+</body>
+</html>
+
 
