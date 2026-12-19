@@ -16,9 +16,9 @@
             theme: {
                 extend: {
                     colors: {
-                        obsidian: '#0a0a0d',
-                        surface: '#121217',
-                        surfaceLight: '#1a1a22',
+                        obsidian: '#08080a',
+                        surface: '#111116',
+                        surfaceLight: '#191922',
                         gold: '#D4AF37',
                         goldLight: '#F3E5AB',
                         goldDark: '#AA820A',
@@ -34,8 +34,8 @@
 
     <style>
         :root {
-            --bg-dark: #0a0a0d;
-            --surface: #121217;
+            --bg-dark: #08080a;
+            --surface: #111116;
             --gold: #D4AF37;
             --gold-light: #F3E5AB;
         }
@@ -46,9 +46,10 @@
             font-family: 'Cairo', 'Tajawal', sans-serif;
             overflow-x: hidden;
             min-height: 100vh;
+            margin: 0;
         }
 
-        /* خلفية الشبكة العصبية الذهبية المتحركة */
+        /* خلفية الشبكة العصبية الذهبية المتحركة (تحت كل شيء z-index: 0) */
         #bg-canvas {
             position: fixed;
             inset: 0;
@@ -65,10 +66,10 @@
             max-width: 760px;
             max-height: 760px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(212, 175, 55, 0.11) 0%, rgba(10, 10, 13, 0) 70%);
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.14) 0%, rgba(8, 8, 10, 0) 70%);
             top: -20%;
             right: -12%;
-            z-index: 0;
+            z-index: 1;
             pointer-events: none;
             animation: floatGlow 14s ease-in-out infinite alternate;
         }
@@ -80,10 +81,10 @@
             max-width: 640px;
             max-height: 640px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(243, 229, 171, 0.06) 0%, rgba(10, 10, 13, 0) 70%);
+            background: radial-gradient(circle, rgba(243, 229, 171, 0.08) 0%, rgba(8, 8, 10, 0) 70%);
             bottom: -18%;
             left: -12%;
-            z-index: 0;
+            z-index: 1;
             pointer-events: none;
             animation: floatGlow 18s ease-in-out infinite alternate-reverse;
         }
@@ -102,28 +103,28 @@
 
         .btn-gold {
             background: linear-gradient(135deg, #D4AF37 0%, #F3E5AB 50%, #B8860B 100%);
-            color: #0a0a0d;
-            font-weight: 700;
+            color: #08080a;
+            font-weight: 800;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 20px rgba(212, 175, 55, 0.28);
+            box-shadow: 0 4px 20px rgba(212, 175, 55, 0.32);
         }
 
         .btn-gold:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 26px rgba(212, 175, 55, 0.48);
+            box-shadow: 0 6px 28px rgba(212, 175, 55, 0.55);
         }
 
         .luxury-card {
-            background: rgba(18, 18, 23, 0.82);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(212, 175, 55, 0.22);
+            background: rgba(17, 17, 22, 0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(212, 175, 55, 0.28);
             transition: all 0.3s ease;
         }
 
         .luxury-card:hover {
-            border-color: rgba(212, 175, 55, 0.58);
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 18px rgba(212, 175, 55, 0.12);
+            border-color: rgba(212, 175, 55, 0.62);
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.7), 0 0 20px rgba(212, 175, 55, 0.14);
         }
 
         /* تنسيق صفحات A4 لشرح الدرس */
@@ -136,7 +137,7 @@
             margin: 0 auto 2rem auto;
             padding: 2.5rem 2rem;
             border-radius: 8px;
-            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(212, 175, 55, 0.4);
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(212, 175, 55, 0.4);
             position: relative;
             display: flex;
             flex-direction: column;
@@ -236,7 +237,7 @@
 
         /* شريط التمرير الأنيق */
         ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #0a0a0d; }
+        ::-webkit-scrollbar-track { background: #08080a; }
         ::-webkit-scrollbar-thumb {
             background: #2e2918;
             border-radius: 4px;
@@ -268,7 +269,7 @@
     <!-- ==========================================
          نافذة التنبيهات المخصصة (بديل alert)
     =========================================== -->
-    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div id="custom-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
         <div class="luxury-card rounded-2xl max-w-md w-full p-6 text-center border border-gold/45 shadow-2xl">
             <div id="modal-icon" class="w-14 h-14 mx-auto mb-4 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center text-gold text-2xl">✦</div>
             <h3 id="modal-title" class="text-xl font-bold text-goldLight mb-2"></h3>
@@ -320,14 +321,14 @@
                 <rect x="95" y="48" width="9" height="22" rx="4.5" fill="url(#botGold)"/>
                 <!-- الرأس -->
                 <rect x="24" y="28" width="72" height="58" rx="22" fill="url(#botBody)" stroke="url(#botGold)" stroke-width="3.2"/>
-                <!-- شاشة الوجه (Visor) -->
+                <!-- شاشة الوجه -->
                 <rect x="34" y="42" width="52" height="28" rx="12" fill="#070709" stroke="rgba(212,175,55,0.35)" stroke-width="1.5"/>
-                <!-- العيون الذهبية اللامعة الترمش -->
+                <!-- العيون الذهبية الترمش -->
                 <ellipse class="robot-eye" cx="48" cy="56" rx="5.5" ry="6.5" fill="#F3E5AB"/>
                 <ellipse class="robot-eye" cx="72" cy="56" rx="5.5" ry="6.5" fill="#F3E5AB"/>
-                <!-- ابتسامة صغيرة أنيقة -->
+                <!-- ابتسامة أنيقة -->
                 <path d="M54 64 Q60 68 66 64" stroke="#D4AF37" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-                <!-- القاعدة السفلية/الجسم -->
+                <!-- الجسم السفلي -->
                 <path d="M38 92 H82 C88 92 92 97 90 103 L86 110 H34 L30 103 C28 97 32 92 38 92Z" fill="url(#botBody)" stroke="url(#botGold)" stroke-width="2.5"/>
                 <circle cx="60" cy="101" r="4" fill="url(#botGold)"/>
             </svg>
@@ -335,16 +336,16 @@
     </div>
 
     <!-- ==========================================
-         المحتوى الرئيسي للمنصة
+         المحتوى الرئيسي للمنصة (z-index: 20 ليكون دائماً فوق الخلفية)
     =========================================== -->
-    <div class="relative z-10 min-h-screen flex flex-col">
+    <div class="relative z-20 min-h-screen flex flex-col">
 
         <!-- الشريط العلوي (يظهر بعد تسجيل الدخول) -->
-        <header id="main-header" class="hidden sticky top-0 z-40 bg-obsidian/85 backdrop-blur-md border-b border-gold/25">
+        <header id="main-header" class="hidden sticky top-0 z-40 bg-obsidian/90 backdrop-blur-md border-b border-gold/25">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
                 <!-- الشعار المصغر + اسم المنصة -->
                 <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('dashboard')">
-                    <svg class="w-10 h-10 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg class="w-10 h-10 shrink-0" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                             <linearGradient id="goldNavMinimal" x1="0%" y1="0%" x2="100%" y2="100%">
                                 <stop offset="0%" stop-color="#f7e199"/>
@@ -352,10 +353,8 @@
                                 <stop offset="100%" stop-color="#9c7c19"/>
                             </linearGradient>
                         </defs>
-                        <!-- حرف M انسيابي وبسيط -->
-                        <path d="M16 74V32L40 58L64 32V74" stroke="url(#goldNavMinimal)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <!-- حرف T متداخل بأناقة مع فراغ نظيف -->
-                        <path d="M52 32H84M68 32V74" stroke="url(#goldNavMinimal)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M18 76V26L46 58L74 26V76" stroke="url(#goldNavMinimal)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M60 26H102M81 26V76" stroke="url(#goldNavMinimal)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                     <div class="leading-tight">
                         <div class="font-brand text-xl sm:text-2xl font-bold text-gold-gradient tracking-wider" dir="ltr">Mariam Tech</div>
@@ -364,9 +363,44 @@
                 </div>
 
                 <!-- أدوات الشريط العلوي -->
-                <!-- الشعار المبتكر الفاخر MT (بسيط وأنيق) -->
-                <div class="flex flex-col items-center mb-8">
-                    <svg class="w-24 h-24 mb-3 drop-shadow-[0_0_20px_rgba(212,175,55,0.28)]" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- زر تبديل اللغة -->
+                    <button onclick="toggleLanguage()" class="px-3 py-1.5 rounded-xl border border-gold/40 bg-surfaceLight/80 text-goldLight text-xs font-bold hover:bg-gold/15 transition">
+                        <span class="lang-toggle-label">EN</span>
+                    </button>
+
+                    <!-- بيانات المستخدم -->
+                    <div class="hidden sm:flex flex-col text-end leading-tight me-1">
+                        <span id="header-user-name" class="text-sm font-bold text-goldLight"></span>
+                        <span id="header-user-role" class="text-[11px] text-zinc-400"></span>
+                    </div>
+
+                    <!-- زر تسجيل الخروج -->
+                    <button onclick="logout()" class="px-3.5 py-2 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20 text-xs font-bold transition" data-i18n="logoutBtn">
+                        تسجيل الخروج
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ==========================================
+             1. واجهة تسجيل الدخول (تظهر فوراً ومرتكزة في المنتصف)
+        =========================================== -->
+        <main id="view-login" class="view-section flex-1 flex items-center justify-center p-4 sm:p-6 min-h-screen relative z-20">
+            <div class="w-full max-w-md luxury-card rounded-3xl p-7 sm:p-10 border border-gold/45 shadow-[0_25px_70px_rgba(0,0,0,0.85)] relative overflow-hidden">
+                <!-- شريط ذهبي علوي أنيق -->
+                <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-gold to-transparent"></div>
+
+                <!-- زر تبديل اللغة داخل واجهة الدخول -->
+                <div class="flex justify-end mb-2">
+                    <button type="button" onclick="toggleLanguage()" class="px-3 py-1 rounded-full border border-gold/40 bg-obsidian/80 text-goldLight text-xs font-bold hover:bg-gold/15 transition">
+                        🌐 <span class="lang-toggle-label">EN</span>
+                    </button>
+                </div>
+
+                <!-- الشعار البسيط الفاخر MT (Minimalist Monogram) -->
+                <div class="flex flex-col items-center mb-7">
+                    <svg class="w-24 h-20 mb-2 drop-shadow-[0_0_22px_rgba(212,175,55,0.32)]" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                             <linearGradient id="goldMinimalCrest" x1="0%" y1="0%" x2="100%" y2="100%">
                                 <stop offset="0%" stop-color="#f7e199"/>
@@ -376,14 +410,14 @@
                         </defs>
                         <!-- حرف M هندسي رشيق -->
                         <path d="M18 76V26L46 58L74 26V76" stroke="url(#goldMinimalCrest)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-                        <!-- حرف T متداخل بمسافة سلبية أنيقة -->
+                        <!-- حرف T متداخل بأناقة -->
                         <path d="M60 26H102M81 26V76" stroke="url(#goldMinimalCrest)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-                        <!-- خط سفلي دقيق جداً يجمع الشعار بفخامة -->
-                        <line x1="36" y1="88" x2="84" y2="88" stroke="url(#goldMinimalCrest)" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+                        <!-- خط سفلي دقيق يجمع الشعار بفخامة -->
+                        <line x1="34" y1="88" x2="86" y2="88" stroke="url(#goldMinimalCrest)" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
                     </svg>
 
                     <h1 class="font-brand text-4xl font-bold text-gold-gradient tracking-wider" dir="ltr">Mariam Tech</h1>
-                    <p class="text-zinc-400 text-xs sm:text-sm mt-2 tracking-wide" data-i18n="loginTagline">بوابتك الفاخرة للتفوق التقني</p>
+                    <p class="text-zinc-300 text-xs sm:text-sm mt-2 tracking-wide" data-i18n="loginTagline">بوابتك الفاخرة للتفوق التقني</p>
                 </div>
 
                 <!-- نموذج تسجيل الدخول -->
@@ -391,20 +425,20 @@
                     <div>
                         <label class="block text-xs text-goldLight font-semibold mb-1.5" data-i18n="usernameLabel">اسم المستخدم (Username)</label>
                         <input id="input-username" type="text" required placeholder="student_kw" dir="ltr"
-                            class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-gold/25 text-white placeholder-zinc-600 focus:outline-none focus:border-gold transition">
+                            class="w-full px-4 py-3 rounded-xl bg-obsidian/95 border border-gold/30 text-white placeholder-zinc-500 focus:outline-none focus:border-gold transition">
                     </div>
 
                     <div>
                         <label class="block text-xs text-goldLight font-semibold mb-1.5" data-i18n="fullNameLabel">الاسم الكامل</label>
                         <input id="input-fullname" type="text" required
-                            class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-gold/25 text-white placeholder-zinc-600 focus:outline-none focus:border-gold transition" data-i18n-placeholder="fullNamePlaceholder" placeholder="أدخل اسمك الكامل">
+                            class="w-full px-4 py-3 rounded-xl bg-obsidian/95 border border-gold/30 text-white placeholder-zinc-500 focus:outline-none focus:border-gold transition" data-i18n-placeholder="fullNamePlaceholder" placeholder="أدخل اسمك الكامل">
                     </div>
 
-                    <!-- حقل كلمة مرور المشرف -->
+                    <!-- حقل كلمة مرور المشرف (اختياري عبر الزر بالأسفل) -->
                     <div id="admin-password-wrap" class="hidden pt-1">
                         <label class="block text-xs text-gold font-semibold mb-1.5" data-i18n="adminPassLabel">كلمة مرور المشرف (Mariam)</label>
                         <input id="input-admin-pass" type="password"
-                            class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-gold/55 text-white placeholder-zinc-600 focus:outline-none focus:border-goldLight transition" data-i18n-placeholder="adminPassPlaceholder" placeholder="أدخل كلمة المرور">
+                            class="w-full px-4 py-3 rounded-xl bg-obsidian/95 border border-gold/60 text-white placeholder-zinc-500 focus:outline-none focus:border-goldLight transition" data-i18n-placeholder="adminPassPlaceholder" placeholder="أدخل كلمة المرور">
                     </div>
 
                     <button type="submit" class="btn-gold w-full py-3.5 rounded-xl text-base mt-3" data-i18n="loginBtn">
@@ -413,8 +447,8 @@
                 </form>
 
                 <!-- خيار دخول المشرف -->
-                <div class="mt-6 pt-5 border-t border-zinc-800/80 text-center">
-                    <button type="button" onclick="toggleAdminMode()" id="toggle-admin-btn" class="text-xs text-zinc-400 hover:text-gold transition" data-i18n="adminToggleOpen">
+                <div class="mt-6 pt-5 border-t border-zinc-800/90 text-center">
+                    <button type="button" onclick="toggleAdminMode()" id="toggle-admin-btn" class="text-xs text-zinc-300 hover:text-gold transition" data-i18n="adminToggleOpen">
                         دخول المشرف (Mariam) ✦
                     </button>
                 </div>
@@ -518,7 +552,7 @@
 
                     <!-- الكورس الرابع (نشط ومميز) -->
                     <div onclick="navigateTo('course4')"
-                         class="luxury-card rounded-2xl p-6 border-gold cursor-pointer flex flex-col justify-between min-h-[160px] bg-gradient-to-br from-[#1d180c] to-[#121216] shadow-[0_0_25px_rgba(212,175,55,0.2)]">
+                         class="luxury-card rounded-2xl p-6 border-gold cursor-pointer flex flex-col justify-between min-h-[160px] bg-gradient-to-br from-[#1d180c] to-[#111116] shadow-[0_0_25px_rgba(212,175,55,0.2)]">
                         <div class="flex justify-between items-start">
                             <span class="text-xs px-3 py-1 rounded-full bg-gold text-obsidian font-bold" data-i18n="openNow">مفتوح الآن</span>
                             <span class="text-2xl font-brand text-gold font-bold">04</span>
@@ -655,7 +689,7 @@
         </main>
 
         <!-- تذييل الصفحة -->
-        <footer class="relative z-10 text-center py-6 text-xs text-zinc-500 border-t border-zinc-900 mt-auto">
+        <footer class="relative z-20 text-center py-5 text-xs text-zinc-500 border-t border-zinc-900 mt-auto">
             © 2026 <span class="text-gold font-brand font-bold" dir="ltr">Mariam Tech</span> — <span data-i18n="footerText">جميع الحقوق محفوظة لمنصة مريم تيك التعليمية</span>
         </footer>
     </div>
@@ -836,7 +870,7 @@
                     title: "مقدمة في أنظمة الخوادم (Windows Server & Active Directory)",
                     subtitle: "الفرق بين نظام الخادم والمستخدم، مفهوم النطاق، وأهمية الدليل النشط",
                     isFree: true,
-                    videoUrl: "", // ضعي رابط الفيديو هنا لاحقاً
+                    videoUrl: "",
                     pages: [
                         {
                             pageNumber: 1,
@@ -1043,7 +1077,6 @@
             function draw() {
                 ctx.clearRect(0, 0, width, height);
 
-                // رسم خطوط ذهبية رابطة بين النقاط القريبة
                 for (let i = 0; i < particles.length; i++) {
                     for (let j = i + 1; j < particles.length; j++) {
                         const dx = particles[i].x - particles[j].x;
@@ -1060,7 +1093,6 @@
                     }
                 }
 
-                // رسم النقاط المتوهجة
                 for (let p of particles) {
                     p.x += p.vx;
                     p.y += p.vy;
